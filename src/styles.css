@@ -3,20 +3,22 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-paper: #f6f1e9;
-  --color-sheet: #fffdf9;
-  --color-ink: #1f1a16;
-  --color-muted: #6b645b;
-  --color-line: #e6dccf;
-  --color-terra: #b8432a;
-  --color-terra-soft: #f9ebe5;
+  /* Original Daftar palette (one terracotta accent on warm paper). */
+  --color-paper: #f3eee6;
+  --color-sheet: #fffdf8;
+  --color-ink: #1c1814;
+  --color-muted: #6e675e;
+  --color-line: #e4d9cc;
+  --color-terra: #c23b22;
+  --color-terra-soft: #f8ebe6;
   --color-on-terra: #fff8f5;
-  --color-night: #1c1915;
+  --color-night: #1c1814;
   --color-on-ink: #f6f1ea;
-  --color-saffron: #e0a82e;
-  --color-a1: #2f7d5b;
-  --color-a2: #2f63a8;
-  --color-b1: #7b3fa0;
+  /* Level / tip accents all map back to the single original accent. */
+  --color-saffron: #c23b22;
+  --color-a1: #c23b22;
+  --color-a2: #c23b22;
+  --color-b1: #c23b22;
   --font-sans: "Source Sans 3", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
   --font-display: "Noto Naskh Arabic", "Fraunces", Georgia, serif;
   --font-latin: "Source Sans 3", "IBM Plex Sans Arabic", sans-serif;
@@ -25,18 +27,19 @@
 }
 
 html.dark {
-  --color-paper: #14110e;
-  --color-sheet: #1e1a16;
-  --color-ink: #f1ebe3;
-  --color-muted: #a99f93;
-  --color-line: #352e27;
-  --color-terra: #e8714f;
-  --color-terra-soft: #3a2119;
-  --color-on-terra: #1a0f0b;
-  --color-night: #0e0c0a;
-  --color-a1: #5cc296;
-  --color-a2: #77a6ea;
-  --color-b1: #be8be0;
+  --color-paper: #1c1814;
+  --color-sheet: #26211c;
+  --color-ink: #f6f1ea;
+  --color-muted: #b3aa9f;
+  --color-line: #3a332b;
+  --color-terra: #e0583c;
+  --color-terra-soft: #3a221b;
+  --color-on-terra: #fff8f5;
+  --color-night: #14110e;
+  --color-saffron: #e0583c;
+  --color-a1: #e0583c;
+  --color-a2: #e0583c;
+  --color-b1: #e0583c;
   color-scheme: dark;
 }
 

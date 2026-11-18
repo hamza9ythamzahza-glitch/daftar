@@ -35,9 +35,7 @@ function sectionChecks(section: Section) {
 }
 
 function levelTone(nav: string) {
-  if (nav === "A1") return "bg-a1 text-white";
-  if (nav === "A2") return "bg-a2 text-white";
-  if (nav === "B1") return "bg-b1 text-white";
+  if (nav === "A1" || nav === "A2" || nav === "B1") return "bg-terra text-on-terra";
   return "bg-terra-soft text-terra";
 }
 
@@ -58,7 +56,6 @@ export function Notebook() {
       setHideAr(localStorage.getItem(HIDE_KEY) === "1");
       const saved = localStorage.getItem(THEME_KEY);
       if (saved === "dark" || saved === "light") setTheme(saved);
-      else if (window.matchMedia?.("(prefers-color-scheme: dark)").matches) setTheme("dark");
     } catch {
       /* ignore broken storage */
     }
@@ -450,7 +447,7 @@ function Quiz({
                   <p className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
                     <span
                       dir="auto"
-                      className="font-latin rounded-lg bg-a1/12 px-2 py-0.5 font-semibold text-a1"
+                      className="font-latin rounded-lg bg-a1/12 px-2 py-0.5 font-semibold text-terra"
                     >
                       {item.a}
                     </span>
@@ -506,7 +503,7 @@ function BlockView({
     const tone = block.tone ?? "rule";
     const styles =
       tone === "tip"
-        ? "border-a1/30 bg-a1/8 [&_.t]:text-a1"
+        ? "border-a1/30 bg-a1/8 [&_.t]:text-terra"
         : tone === "warn"
           ? "border-terra/35 bg-terra-soft [&_.t]:text-terra"
           : "border-a2/30 bg-a2/8 [&_.t]:text-a2";
