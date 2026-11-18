@@ -30,7 +30,8 @@ const nutq: Section = {
       rows: [
         ["ca, co, cu", "ك", "casa, cosa, cuna"],
         ["ce, ci / za, zo, zu", "th (ث) في إسبانيا", "cena, cine, zapato, zumo"],
-        ["que, qui", "كي، والـ u صامتة", "queso, quince"],
+        ["que", "كِ (كسرة)، والـ u صامتة", "queso, querer"],
+        ["qui", "كي، والـ u صامتة", "quince, química"],
         ["ga, go, gu", "غ خفيفة (g)", "gato, goma, gusto"],
         ["ge, gi / ja, je, ji, jo, ju", "خ", "gente, girar, jamón, jefe"],
         ["gue, gui", "g، والـ u صامتة", "guerra, guitarra"],

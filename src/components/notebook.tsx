@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -452,7 +452,9 @@ function Quiz({
                       {item.a}
                     </span>
                     {item.hint && !hideAr ? (
-                      <span className="text-sm text-muted">{item.hint}</span>
+                      <span className="text-sm text-muted">
+                        <Mixed text={item.hint} />
+                      </span>
                     ) : null}
                   </p>
                 ) : null}
@@ -473,6 +475,42 @@ function Quiz({
   );
 }
 
+// Latin (Spanish) runs inside Arabic text, isolated so ¿…? and () keep LTR order.
+const LATIN_RUN = /[¿¡("«]*[A-Za-zÀ-ÖØ-öø-ÿ0-9][A-Za-zÀ-ÖØ-öø-ÿ0-9\s'’/.,;:¿?¡!()«»…+=-]*/g;
+
+function trimRun(run: string) {
+  let core = run;
+  while (/[\s.,;:/=+(¿¡«-]$/.test(core)) core = core.slice(0, -1);
+  const opens = (core.match(/\(/g) ?? []).length;
+  let closes = (core.match(/\)/g) ?? []).length;
+  while (closes > opens && core.endsWith(")")) {
+    core = core.slice(0, -1);
+    closes--;
+  }
+  while (/[\s.,;:/=+(¿¡«-]$/.test(core)) core = core.slice(0, -1);
+  return core;
+}
+
+function Mixed({ text }: { text: string }) {
+  if (!/[\u0600-\u06FF]/.test(text)) return <>{text}</>;
+  const out: ReactNode[] = [];
+  let last = 0;
+  for (const m of text.matchAll(LATIN_RUN)) {
+    const start = m.index ?? 0;
+    const core = trimRun(m[0]);
+    if (!/[A-Za-zÀ-ÿ]/.test(core)) continue;
+    if (start > last) out.push(text.slice(last, start));
+    out.push(
+      <bdi key={start} dir="ltr" className="font-latin">
+        {core}
+      </bdi>,
+    );
+    last = start + core.length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return <>{out}</>;
+}
+
 function BlockView({
   block,
   done,
@@ -484,7 +522,12 @@ function BlockView({
   hideAr: boolean;
   onToggle: (id: string) => void;
 }) {
-  if (block.type === "p") return <p className="text-lg leading-loose">{block.text}</p>;
+  if (block.type === "p")
+    return (
+      <p className="text-lg leading-loose">
+        <Mixed text={block.text} />
+      </p>
+    );
 
   if (block.type === "h") {
     return (
@@ -512,9 +555,11 @@ function BlockView({
       <aside className={`rounded-2xl border px-5 py-4 ${styles}`}>
         <p className="t flex items-center gap-2 font-bold">
           <span aria-hidden>{icon}</span>
-          {block.title}
+          <Mixed text={block.title} />
         </p>
-        <p className="mt-1.5 leading-relaxed">{block.text}</p>
+        <p className="mt-1.5 leading-relaxed">
+          <Mixed text={block.text} />
+        </p>
       </aside>
     );
   }
@@ -528,7 +573,7 @@ function BlockView({
               className="absolute top-3.5 start-1.5 size-1.5 rounded-full bg-terra"
               aria-hidden
             />
-            {item}
+            <Mixed text={item} />
           </li>
         ))}
       </ul>
@@ -546,7 +591,11 @@ function BlockView({
             <span dir="ltr" className="text-start font-latin-display text-xl leading-snug italic">
               {item.es}
             </span>
-            {hideAr ? null : <span className="text-muted">{item.ar}</span>}
+            {hideAr ? null : (
+              <span className="text-muted">
+                <Mixed text={item.ar} />
+              </span>
+            )}
           </li>
         ))}
       </ul>
@@ -591,7 +640,7 @@ function BlockView({
                     dir={block.ltr ? "ltr" : "auto"}
                     className={`px-2.5 py-2.5 align-top text-start sm:px-3 ${i === 0 ? "font-semibold" : ""}`}
                   >
-                    {cell}
+                    {block.ltr ? cell : <Mixed text={cell} />}
                   </td>
                 ))}
               </tr>
@@ -643,7 +692,11 @@ function BlockView({
               <span dir="ltr" className="text-start font-latin font-semibold">
                 {item.es}
               </span>
-              {hideAr ? null : <span className="text-muted">{item.ar}</span>}
+              {hideAr ? null : (
+                <span className="text-muted">
+                  <Mixed text={item.ar} />
+                </span>
+              )}
             </li>
           ))}
         </ul>
@@ -727,7 +780,9 @@ function BlockView({
               >
                 <Check className="size-3.5" />
               </span>
-              <span className={on ? "text-muted line-through" : ""}>{item.text}</span>
+              <span className={on ? "text-muted line-through" : ""}>
+                <Mixed text={item.text} />
+              </span>
             </button>
           </li>
         );
