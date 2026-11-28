@@ -5,3 +5,18 @@ screenshots
 artifacts
 dist
 *.log
+
+# Android signing secrets — never commit
+*.jks
+*.keystore
+keystore.properties
+password.txt
+# Android build outputs
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+*.apk
+*.aab
+# @capacitor/assets PNG sources, regenerated from resources/*.svg by npm run app:icons
+/assets/

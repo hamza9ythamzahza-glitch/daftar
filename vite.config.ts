@@ -142,6 +142,13 @@ function authPopupPlugin(): Plugin {
   };
 }
 
+/**
+ * `DAFTAR_APP=1` builds the offline Android app bundle (Capacitor): a static
+ * SPA shell written to `dist/client/index.html`, no Nitro/Vercel server. All
+ * curriculum content is client-side, so the app needs no network.
+ */
+const APP_BUILD = process.env.DAFTAR_APP === "1";
+
 // `0.0.0.0:8080` is the live-preview contract — don't change host/port.
 // The dev server starts once `src/router.tsx` and `src/routes/` exist — see
 // AGENTS.md § "First scaffold".
@@ -166,8 +173,12 @@ export default defineConfig(({ command, isPreview }) => ({
     // PWA head + ?install=1 tutorial page; runs before Start/Nitro.
     grokPwaPlugin(),
     tailwindcss(),
-    tanstackStart(),
-    ...(command === "build" || isPreview
+    APP_BUILD
+      ? tanstackStart({
+          spa: { enabled: true, prerender: { outputPath: "/index.html", crawlLinks: false } },
+        })
+      : tanstackStart(),
+    ...(!APP_BUILD && (command === "build" || isPreview)
       ? [
           nitro({
             preset: "vercel",

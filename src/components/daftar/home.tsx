@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { groups, pageById, pages, totals, unitStats, units } from "@/lib/curriculum";
 import { TENSES, VERBS } from "@/lib/curriculum/conjugation";
+import { AppDownload } from "./app-download";
 import { useDaftar } from "./store";
 
 const QUICK = [
@@ -95,6 +96,8 @@ export function HomeView() {
           </Link>
         </div>
       </header>
+
+      <AppDownload />
 
       <section aria-labelledby="levels">
         <h2 id="levels" className="font-display text-2xl font-bold">
