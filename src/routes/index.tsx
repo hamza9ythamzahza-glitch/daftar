@@ -1,8 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Notebook } from "@/components/notebook";
+import { AppShell } from "@/components/daftar/shell";
+import { HomeView } from "@/components/daftar/home";
 
 export const Route = createFileRoute("/")({ component: Home });
 
 function Home() {
-  return <Notebook />;
+  return (
+    <AppShell>
+      <HomeView />
+    </AppShell>
+  );
 }

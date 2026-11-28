@@ -1,0 +1,194 @@
+import { Link } from "@tanstack/react-router";
+import {
+  ArrowLeft,
+  BookA,
+  BookOpenText,
+  Languages,
+  Library,
+  MessagesSquare,
+  PlayCircle,
+  Sparkles,
+} from "lucide-react";
+import { groups, pageById, pages, totals, unitStats, units } from "@/lib/curriculum";
+import { VERBS } from "@/lib/curriculum/conjugation";
+import { useDaftar } from "./store";
+
+const QUICK = [
+  { id: "tasrif", icon: BookA, label: "جداول التصريف", note: `${VERBS.length} فعلًا × 7 أزمنة` },
+  { id: "ibarat", icon: MessagesSquare, label: "كتيّب العبارات", note: "الفندق، المطعم، الطوارئ…" },
+  { id: "nutq", icon: Languages, label: "دليل النطق", note: "الأبجدية والنبر" },
+  { id: "khada3", icon: Sparkles, label: "كلمات خادعة", note: "وكلمات من أصل عربي" },
+  { id: "qiraa", icon: BookOpenText, label: "نصوص مع الترجمة", note: "من A1 إلى B1" },
+  { id: "af3al", icon: Library, label: "قائمة الأفعال", note: "بترتيب الأهمية" },
+];
+
+export function HomeView() {
+  const done = useDaftar((s) => s.done);
+  const last = useDaftar((s) => s.last);
+  const ready = useDaftar((s) => s.ready);
+  const t = totals();
+  const unitWords = units.reduce((n, u) => n + unitStats(u).words, 0);
+  const lastPage = last ? pageById.get(last) : undefined;
+  const firstUnit = pages.find((p) => p.kind === "unit");
+  const resume = ready && lastPage ? lastPage : undefined;
+
+  return (
+    <div className="flex flex-col gap-10">
+      <header className="relative overflow-hidden rounded-3xl bg-night px-6 py-8 text-on-ink shadow-sm sm:px-10 sm:py-12">
+        <div
+          className="pointer-events-none absolute -top-20 -left-20 size-64 rounded-full bg-terra/30 blur-3xl"
+          aria-hidden
+        />
+        <p className="relative font-latin text-xs tracking-[0.2em] text-saffron uppercase">
+          Español · العربية
+        </p>
+        <h1 className="relative mt-2 font-display text-4xl leading-tight font-bold sm:text-5xl">
+          دفتر الإسبانية من الصفر إلى B1
+        </h1>
+        <p className="relative mt-4 max-w-xl text-lg leading-relaxed text-on-ink/75">
+          {t.units} وحدة مرتبة حسب المستوى. في كل وحدة: الأهداف، والمفردات مع النطق والمعنى،
+          والقواعد، والأمثلة، وأخطاء الناطقين بالعربية، وحوار، وتمارين مع أجوبتها، وخلاصة.
+        </p>
+        <dl className="relative mt-6 grid max-w-lg grid-cols-3 gap-3">
+          {[
+            [t.units, "وحدة"],
+            [unitWords, "كلمة في الوحدات"],
+            [t.exercises, "سؤالًا مع الجواب"],
+          ].map(([n, l]) => (
+            <div key={String(l)} className="rounded-2xl bg-white/7 px-3 py-3">
+              <dt className="sr-only">{l}</dt>
+              <dd className="font-latin text-2xl font-semibold tabular-nums">{n}</dd>
+              <dd className="text-xs text-on-ink/65">{l}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="relative mt-7 flex flex-wrap gap-3">
+          {resume ? (
+            <Link
+              to="/u/$id"
+              params={{ id: resume.id }}
+              className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-terra px-5 font-semibold text-on-terra hover:brightness-110"
+            >
+              <PlayCircle className="size-5" />
+              تابع: {resume.title}
+            </Link>
+          ) : firstUnit ? (
+            <Link
+              to="/u/$id"
+              params={{ id: firstUnit.id }}
+              className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-terra px-5 font-semibold text-on-terra hover:brightness-110"
+            >
+              <PlayCircle className="size-5" />
+              ابدأ الوحدة 1
+            </Link>
+          ) : null}
+          <Link
+            to="/toc"
+            className="inline-flex min-h-12 items-center gap-2 rounded-2xl border border-on-ink/25 px-5 font-semibold hover:bg-white/8"
+          >
+            الفهرس الكامل
+          </Link>
+        </div>
+      </header>
+
+      <section aria-labelledby="levels">
+        <h2 id="levels" className="font-display text-2xl font-bold">
+          المستويات
+        </h2>
+        <div className="mt-4 grid gap-4 md:grid-cols-3">
+          {groups
+            .filter((g) => g.level)
+            .map((g) => {
+              const total = g.ids.length;
+              const finished = g.ids.filter((id) => done[id]).length;
+              const pct = Math.round((finished / total) * 100);
+              return (
+                <article
+                  key={g.id}
+                  className="flex flex-col rounded-2xl border border-line bg-sheet p-5 shadow-sm"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="rounded-full bg-terra px-3 py-1 font-latin text-sm font-bold text-on-terra">
+                      {g.level}
+                    </span>
+                    <span className="font-latin text-sm text-muted tabular-nums">
+                      {finished}/{total}
+                    </span>
+                  </div>
+                  <p className="mt-3 text-sm leading-relaxed text-muted">{g.blurb}</p>
+                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-line" aria-hidden>
+                    <div className="h-full rounded-full bg-terra" style={{ width: `${pct}%` }} />
+                  </div>
+                  <ol className="mt-4 flex flex-col gap-1">
+                    {g.ids.map((id) => {
+                      const p = pageById.get(id);
+                      if (!p) return null;
+                      return (
+                        <li key={id}>
+                          <Link
+                            to="/u/$id"
+                            params={{ id }}
+                            className="flex items-baseline gap-2 rounded-lg px-1.5 py-1 hover:bg-terra-soft"
+                          >
+                            <span className="w-5 shrink-0 font-latin text-xs text-muted tabular-nums">
+                              {p.kind === "unit" ? p.num : "★"}
+                            </span>
+                            <span className={`flex-1 ${done[id] ? "text-muted line-through" : ""}`}>
+                              {p.title}
+                            </span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </article>
+              );
+            })}
+        </div>
+      </section>
+
+      <section aria-labelledby="refs">
+        <h2 id="refs" className="font-display text-2xl font-bold">
+          مراجع سريعة
+        </h2>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {QUICK.map(({ id, icon: Icon, label, note }) => (
+            <Link
+              key={id}
+              to="/u/$id"
+              params={{ id }}
+              className="group flex items-center gap-3 rounded-2xl border border-line bg-sheet px-4 py-3 shadow-sm hover:border-terra"
+            >
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-terra-soft text-terra">
+                <Icon className="size-5" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold">{label}</span>
+                <span className="block truncate text-sm text-muted">{note}</span>
+              </span>
+              <ArrowLeft className="size-4 text-muted group-hover:text-terra" />
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="how"
+        className="rounded-2xl border border-line bg-sheet p-5 shadow-sm sm:p-6"
+      >
+        <h2 id="how" className="font-display text-2xl font-bold">
+          كيف تدرس بهذا الدفتر
+        </h2>
+        <ol className="mt-3 flex list-decimal flex-col gap-2 ps-5 leading-relaxed">
+          <li>وحدة واحدة كل يومين أو ثلاثة: اقرأ الأهداف، ثم المفردات بصوت عالٍ مع عمود النطق.</li>
+          <li>افهم القواعد والأمثلة، واقرأ الأخطاء الشائعة كي لا تقع فيها.</li>
+          <li>أخفِ العربية وحُلّ التمارين شفهيًّا، ثم اكشف الأجوبة.</li>
+          <li>علّم الدرس كمنجز، وارجع إلى الخلاصة بعد أسبوع.</li>
+          <li>
+            استعمل البحث (<kbd className="font-latin">/</kbd>) للوصول إلى أي كلمة أو قاعدة في ثانية.
+          </li>
+        </ol>
+      </section>
+    </div>
+  );
+}

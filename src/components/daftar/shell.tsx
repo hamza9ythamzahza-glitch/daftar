@@ -1,0 +1,264 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { Check, Eye, EyeOff, Home, ListTree, Menu, Moon, Search, Sun, X } from "lucide-react";
+import { groups, pageById, pages } from "@/lib/curriculum";
+import { useDaftar } from "./store";
+import { SearchPalette } from "./search";
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const hydrate = useDaftar((s) => s.hydrate);
+  const theme = useDaftar((s) => s.theme);
+  const setSearchOpen = useDaftar((s) => s.setSearchOpen);
+  const [drawer, setDrawer] = useState(false);
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  useEffect(() => hydrate(), [hydrate]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+  }, [theme]);
+
+  useEffect(() => setDrawer(false), [pathname]);
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      const target = e.target as HTMLElement | null;
+      const typing = target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
+      if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing)) {
+        e.preventDefault();
+        setSearchOpen(true);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [setSearchOpen]);
+
+  return (
+    <div className="min-h-screen bg-paper text-ink">
+      <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-white/10 bg-night px-3 text-on-ink lg:hidden">
+        <button
+          type="button"
+          className="grid size-11 place-items-center rounded-xl border border-on-ink/20"
+          onClick={() => setDrawer(true)}
+          aria-label="فتح الفهرس"
+        >
+          <Menu className="size-5" />
+        </button>
+        <Link to="/" className="min-w-0 flex-1 px-1">
+          <span className="block font-latin text-lg leading-none font-semibold">Daftar</span>
+          <span className="block truncate text-xs text-on-ink/70">دفتر الإسبانية من A1 إلى B1</span>
+        </Link>
+        <button
+          type="button"
+          className="grid size-11 place-items-center rounded-xl border border-on-ink/20"
+          onClick={() => setSearchOpen(true)}
+          aria-label="بحث"
+        >
+          <Search className="size-5" />
+        </button>
+        <ThemeButton />
+      </header>
+
+      {drawer ? (
+        <div className="fixed inset-0 z-40 lg:hidden">
+          <button
+            type="button"
+            className="absolute inset-0 bg-black/50"
+            aria-label="إغلاق الفهرس"
+            onClick={() => setDrawer(false)}
+          />
+          <div className="absolute inset-y-0 right-0 flex w-[min(100%,21rem)] flex-col bg-night text-on-ink shadow-2xl">
+            <div className="flex items-center justify-between px-4 py-3">
+              <p className="font-display text-xl">الفهرس</p>
+              <button
+                type="button"
+                className="grid size-11 place-items-center"
+                onClick={() => setDrawer(false)}
+                aria-label="إغلاق"
+              >
+                <X className="size-5" />
+              </button>
+            </div>
+            <Progress />
+            <SideNav />
+          </div>
+        </div>
+      ) : null}
+
+      <div className="lg:grid lg:grid-cols-[19rem_minmax(0,1fr)]">
+        <aside className="sticky top-0 hidden h-screen flex-col bg-night text-on-ink lg:flex">
+          <Link to="/" className="block px-5 pt-7 pb-4">
+            <span className="block font-latin text-xs tracking-[0.2em] text-saffron uppercase">
+              Español · العربية
+            </span>
+            <span className="block font-latin text-4xl leading-none font-semibold">Daftar</span>
+            <span className="mt-2 block text-sm text-on-ink/70">
+              دفتر الإسبانية من الصفر إلى B1
+            </span>
+          </Link>
+          <div className="px-5 pb-3">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              className="flex w-full items-center gap-2 rounded-xl border border-on-ink/15 bg-white/5 px-3 py-2 text-sm text-on-ink/70 hover:bg-white/10"
+            >
+              <Search className="size-4" />
+              <span className="flex-1 text-start">ابحث عن كلمة أو درس</span>
+              <kbd className="rounded border border-on-ink/20 px-1.5 font-latin text-[0.7rem]">
+                /
+              </kbd>
+            </button>
+          </div>
+          <Progress />
+          <SideNav />
+          <div className="flex gap-2 px-5 py-4">
+            <ThemeButton wide />
+          </div>
+        </aside>
+
+        <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-8 sm:py-10">
+          <TopBar />
+          {children}
+          <footer className="mt-14 border-t border-line pt-6 pb-6 text-center text-sm text-muted">
+            تقدّمك محفوظ على هذا الجهاز فقط. · اضغط <kbd className="font-latin">/</kbd> للبحث.
+          </footer>
+        </main>
+      </div>
+      <SearchPalette />
+    </div>
+  );
+}
+
+function TopBar() {
+  const hideAr = useDaftar((s) => s.hideAr);
+  const setHideAr = useDaftar((s) => s.setHideAr);
+  const setSearchOpen = useDaftar((s) => s.setSearchOpen);
+  return (
+    <div className="mb-6 flex flex-wrap items-center gap-2">
+      <Link
+        to="/"
+        className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-sheet px-3 py-2 text-sm font-semibold shadow-sm hover:border-terra"
+        activeProps={{ className: "border-terra text-terra" }}
+        activeOptions={{ exact: true }}
+      >
+        <Home className="size-4" />
+        الرئيسية
+      </Link>
+      <Link
+        to="/toc"
+        className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-sheet px-3 py-2 text-sm font-semibold shadow-sm hover:border-terra"
+        activeProps={{ className: "border-terra text-terra" }}
+      >
+        <ListTree className="size-4" />
+        الفهرس
+      </Link>
+      <button
+        type="button"
+        onClick={() => setSearchOpen(true)}
+        className="hidden flex-1 items-center gap-2 rounded-xl border border-line bg-sheet px-3 py-2 text-sm text-muted shadow-sm hover:border-terra sm:inline-flex"
+      >
+        <Search className="size-4" />
+        ابحث: ser، gustar، الطقس…
+      </button>
+      <button
+        type="button"
+        aria-pressed={hideAr}
+        onClick={() => setHideAr(!hideAr)}
+        className="ms-auto inline-flex items-center gap-1.5 rounded-xl border border-line bg-sheet px-3 py-2 text-sm font-semibold shadow-sm hover:border-terra sm:ms-0"
+        title="أخفِ الترجمة العربية لتختبر نفسك"
+      >
+        {hideAr ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
+        {hideAr ? "إظهار العربية" : "إخفاء العربية"}
+      </button>
+    </div>
+  );
+}
+
+function Progress() {
+  const done = useDaftar((s) => s.done);
+  const solved = pages.filter((p) => done[p.id]).length;
+  const percent = Math.round((solved / pages.length) * 100);
+  return (
+    <div className="mx-5 mb-4 rounded-xl bg-white/6 px-4 py-3">
+      <div className="flex items-baseline justify-between text-sm">
+        <span className="text-on-ink/70">الدروس المنجزة</span>
+        <span className="font-latin text-on-ink/90 tabular-nums">
+          {solved}/{pages.length}
+        </span>
+      </div>
+      <div
+        className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10"
+        role="progressbar"
+        aria-valuenow={percent}
+        aria-valuemin={0}
+        aria-valuemax={100}
+      >
+        <div
+          className="h-full rounded-full bg-saffron transition-[width]"
+          style={{ width: `${percent}%` }}
+        />
+      </div>
+    </div>
+  );
+}
+
+function SideNav() {
+  const done = useDaftar((s) => s.done);
+  return (
+    <nav className="flex flex-1 flex-col gap-5 overflow-y-auto px-3 pb-6" aria-label="الدروس">
+      {groups.map((group) => (
+        <div key={group.id}>
+          <p className="px-3 pb-1.5 text-xs font-semibold tracking-wide text-on-ink/45">
+            {group.label}
+          </p>
+          <div className="flex flex-col gap-0.5">
+            {group.ids.map((id) => {
+              const page = pageById.get(id);
+              if (!page) return null;
+              return (
+                <Link
+                  key={id}
+                  to="/u/$id"
+                  params={{ id }}
+                  className="flex min-h-10 items-center gap-2.5 rounded-xl px-3 text-start text-[0.95rem] text-on-ink/85 transition-colors hover:bg-white/8"
+                  activeProps={{ className: "bg-terra text-on-terra hover:bg-terra" }}
+                >
+                  {page.kind === "unit" ? (
+                    <span className="w-5 shrink-0 font-latin text-xs opacity-60 tabular-nums">
+                      {page.num}
+                    </span>
+                  ) : (
+                    <span className="w-5 shrink-0 text-center text-xs opacity-50">·</span>
+                  )}
+                  <span className="flex-1 leading-snug">{page.title}</span>
+                  {done[id] ? (
+                    <Check className="size-4 shrink-0 text-saffron" aria-label="منجز" />
+                  ) : null}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </nav>
+  );
+}
+
+function ThemeButton({ wide }: { wide?: boolean }) {
+  const theme = useDaftar((s) => s.theme);
+  const toggle = useDaftar((s) => s.toggleTheme);
+  const label = theme === "dark" ? "الوضع الفاتح" : "الوضع الداكن";
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-label={label}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-on-ink/20 text-sm text-on-ink/85 hover:bg-white/8 ${
+        wide ? "w-full px-3" : "size-11"
+      }`}
+    >
+      {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
+      {wide ? label : null}
+    </button>
+  );
+}
