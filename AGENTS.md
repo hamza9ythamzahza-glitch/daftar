@@ -190,7 +190,7 @@ SMTP (Brevo) is configured in the **Supabase dashboard** (Authentication → SMT
 - RLS on every table. `delete_my_account()` RPC deletes only the caller's data; other functions are not executable by `anon` / `authenticated`.
 - Migrations: `supabase/migrations/` (`20261128000000` … `000300`). Apply with Supabase migration tooling, not `scripts/migrate.mjs`.
 - pg_cron job `purge-error-reports` at **03:15 UTC** (`15 3 * * *`).
-- Auth: email + password, confirmation and reset emails via Brevo SMTP (dashboard). Site URL and redirect URLs must stay the production `/account` page (apps also redirect there, never `localhost`). Password minimum length 8.
+- Auth: email + password, confirmation and reset emails via Brevo SMTP (dashboard). Site URL must stay the production site root (`https://daftar-psi-six.vercel.app`); the production `/account` page goes in Redirect URLs (apps also redirect there, never `localhost`). Password minimum length 8.
 
 ## Déploiement
 
