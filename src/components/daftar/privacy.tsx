@@ -3,10 +3,14 @@ import { Link } from "@tanstack/react-router";
 
 /**
  * Privacy policy (checklist 14). Describes exactly what the code stores.
- * CONTACT is a placeholder for the owner to fill in; no company/legal details
- * are invented here.
+ * CONTACT is the owner's contact email; no company/legal details are invented here.
  */
-const CONTACT = "[بريد التواصل — يضيفه صاحب الموقع]";
+const CONTACT_EMAIL = "hamza9ythamzahza@gmail.com";
+const CONTACT = (
+  <a href={`mailto:${CONTACT_EMAIL}`} dir="ltr" className="font-semibold text-terra underline">
+    {CONTACT_EMAIL}
+  </a>
+);
 const UPDATED = "28 نونبر 2026";
 
 function H({ children }: { children: ReactNode }) {
@@ -110,7 +114,7 @@ export function PrivacyView() {
           <li>Pas de publicité, pas de traceurs, aucune vente de données.</li>
           <li>E-mails envoyés : uniquement confirmation d’inscription et mot de passe oublié.</li>
           <li>Suppression du compte et des données à tout moment depuis la page « حسابي ».</li>
-          <li>Contact : [e-mail de contact à compléter].</li>
+          <li>Contact : {CONTACT}.</li>
         </ul>
       </section>
     </article>
