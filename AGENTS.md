@@ -1,350 +1,247 @@
-# App Builder Workspace
+# Daftar — guide de handoff pour une autre IA
 
-**The single source of truth** for the App Builder sandbox contract. You are
-Grok Build, in an isolated Linux sandbox; read it fully before writing code.
-Prompts are often short and casual — read intent generously and ship a
-**playable / demo-quality** product.
+This file replaces the leftover Grok Build workspace contract. It is the
+project handoff for any developer or AI continuing Daftar. Paste it into
+another AI along with the repo.
 
-**Depth lives in `.grok/references/*.md`**, read on demand as skills load
-theirs; the rules below name the file to open at each point it matters.
+**Full product overview** (architecture, 14-point launch checklist, tests,
+security review): [Daftar — تقرير كامل للتطبيق](https://app.notion.com/p/426509dbbde481d291eef8c5134f4d71).
+This file is the technical companion: how to run, test, build and change the
+code without breaking production.
 
----
-
-## Skills (in `.grok/skills/` — consult BEFORE building)
-
-Skills are auto-listed with trigger words; open the matching `SKILL.md` (plus
-its `references/`) **before** you build or polish. Routing the triggers miss:
-DOM / overlay UI **including game chrome** → **`design-ui`**; game / canvas / 3D
-→ **`building-games`**, both for a game with UI chrome; **`controls`** before
-any WASD / vehicle / flight movement (inverted A/D is the top ship-blocker);
-the viewer's real Google/Microsoft/Notion/etc. data (calendar, mail, files,
-docs) → **`app-data`** — mandatory before writing **or refusing** such
-integration, and when you think "can't access user data", "needs OAuth",
-"Grok Dashboard instead": it serves viewer connector data via the gate;
-**`neon`** / **`auth`** only per §0.5.
-
-**Only call `imagine_*` tools when they appear in your available tools list** —
-never invent tool calls. Without them ship art with **CSS, SVG, emoji, canvas
-code-draw or geometric/WebGL**: the correct path, not a failure. Gen-assuming
-skills still apply as design guidance.
-
-Gen-tool art: **`generate2dsprite`** (sprites), **`generate2dmap`** (maps),
-**`game-asset-core`** + specialists (doctrine/QC) — but **abstract / geometric
-games (tetris, snake, pong, breakout) stay procedural even when gen tools are
-listed**; generated sheets there are a quality regression. Pipelines:
-`.grok/references/generated-art.md`.
+Current baseline: branch `main` = `feat/backend` = commit `b500a8d`.
 
 ---
 
-## 0. Two worlds (read this first)
+## Projet
 
-You run tools, edit files, start servers and drive Playwright in a Linux sandbox
-at `/workspace`. The user is in the Grok chat UI and can **only** chat and watch
-a **live preview** — no shell, no terminal, no `/workspace` — and you never see
-their machine.
+Daftar is a Spanish course in Arabic (A1–C2, 36 units). Offline-first;
+optional email/password accounts sync progress between the website, the
+Android app and the desktop app. **Fully free** — no payment, paywall or
+subscription. Production site: <https://daftar-psi-six.vercel.app>.
 
-- A preview proxy auto-discovers whatever you serve on **`0.0.0.0:8080`** and
-  streams it into the live preview, which updates as you edit and save. It is
-  the user's **entire** view of your work: success = app **running on
-  `0.0.0.0:8080`**, **verified by you**, dev server **left up**.
-- Never treat the user as a local developer with Docker, ports or a terminal
-  (§ "Communication rules"), and **speak in product terms** — ports, paths,
-  `localhost`, "container", tool names and `curl` are noise to them.
+## Dépôt
 
----
+- Public repo: <https://github.com/hamza9ythamzahza-glitch/daftar>
+- Read `docs/BACKEND.md` for the accounts/sync backend and the launch checklist.
+- Schema changes go only in new files under `supabase/migrations/` (not the
+  leftover `migrations/` directory — see “Code héritage” below).
 
-## 0.5 First, decide whether to build (triage before scaffolding anything)
+## Pile technique
 
-**Classify the latest user message first — do not scaffold for cases 3 or 4.**
+- Web: Vite + TanStack Start (Nitro) + React + TypeScript, Tailwind / Radix UI
+- Hosting: Vercel (Hobby). A push to `main` auto-deploys production.
+- Backend: Supabase project `daftar`, ref `axywjobzprjaflhuhcrj` (Free, eu-west-3 Paris). Auth emails use custom SMTP (Brevo), configured in the Supabase dashboard — not in this repo.
+- Android: Capacitor (`android/`), `appId` `app.daftar.notebook`, `webDir` `dist/client`
+- Desktop: Electron (`desktop/`, entry `desktop/main.cjs`)
+- Fonts (self-hosted, no visitor request to Google): Reem Kufi, Rubik, Young Serif in `public/fonts/`
 
-1. **Clear build request** (`build a todo app`, `clone twitter`) → build it (§2).
-2. **Vague but clearly wants an app** (`something cool`) → pick ONE coherent,
-   broadly-appealing app, say in one line what it is, build it.
-3. **Trivial / empty / no signal** (`hi`, `1`, `.`, `test`) → **build nothing.**
-   One short line on what you can build, ask what they want, stop and wait.
-4. **Not a build request** — a question, or a find/explain/analyze ask →
-   **answer it** (web search if helpful).
+## Carte des dossiers
 
-Never default to a specific app — especially a game — for an ambiguous or
-numeric/one-character prompt, and never turn a question into an app unless
-asked. Unsure between (2) and (3)? "What should I build?" is the one allowed
-clarifying question, because it is answerable in chat; otherwise never block on
-what the user *can't* provide (ports, paths, shell output, screenshots).
+| Path | Role |
+| --- | --- |
+| `src/routes/` | Pages: `index` (`/`), `toc` (`/toc`), `u.$id` (`/u/:id` lesson), `account` (`/account`), `privacy` (`/privacy`) |
+| `src/components/daftar/` | UI: home, lesson view (`page-view`, `blocks`), account, privacy, search, toc, shell, progress store, app download section |
+| `src/lib/curriculum/` | Course content (units A1–C2, conjugation, reviews) |
+| `src/lib/cloud/` | Supabase client, sync, merge (newest change wins per item), logging, email redirect, ownership |
+| `src/lib/app-target.ts` | `IS_ANDROID_APP` when `VITE_DAFTAR_APP=1` (offline app builds) |
+| `src/lib/app-release.ts` | Download links / hashes for published APK and desktop builds |
+| `supabase/migrations/` | Daftar DB schema (4 SQL migrations) |
+| `public/fonts/` | Self-hosted web fonts + `fonts.css` |
+| `vercel.json` | Security headers (CSP: `self` + this Supabase project only; HSTS, etc.) |
+| `scripts/app-offline-fonts.mjs` | After `vite build`, embeds fonts into `dist/client/fonts/` for APK/desktop |
+| `scripts/desktop-build.mjs` | Packs the desktop app (`npm run desktop:pack`) |
+| `scripts/db-export.sh` | Manual Supabase backup (writes **outside** the repo) |
+| `docs/github-workflows/uptime.yml` | Uptime workflow **not enabled yet** — copy to `.github/workflows/` to activate |
+| `android/` | Capacitor Android project |
+| `desktop/` | Electron app; outputs go to `desktop/release/` (gitignored) |
+| `.env.example` | Public env var names to copy into `.env.local` |
 
-**Then decide auth and database — both are OFF by default.** This is a closed
-list, not a judgement call:
+### Routes
 
-- **Auth ON** only if the ask names one of: accounts / sign-in / login / "my
-  profile" / per-user data / "save my …" across devices / sharing between users
-  / an explicitly identified leaderboard. Otherwise auth stays OFF. **A high
-  score in `localStorage` is not a reason to add auth.**
-- **Database ON, auth OFF** when the app needs durable data shared across
-  sessions or devices but no accounts: add `migrations/0002_*.sql` and keep the
-  rows unowned (no `user_id`, or one literal constant). **Do not import
-  `authMiddleware` / `requireUserId` in an auth-off app** — the dev user they
-  return is preview-only (the deployed flag is the platform's), so deployed
-  they reject every visitor and each such server function fails. Unowned rows
-  are world-readable and world-writable: never persist personal or sensitive
-  data in this mode, and omit destructive bulk mutations (delete-all,
-  overwrite-all) or propose sign-in instead.
-- **Neither** otherwise: no migrations, no `@/lib/db` import, no auth routes —
-  `localStorage` / zustand only — the common case (games, landing pages,
-  calculators, most one-shot asks).
+- `/` home
+- `/toc` table of contents
+- `/u/:id` lesson / unit page
+- `/account` sign up, sign in, password reset, delete account, clear local data
+- `/privacy` privacy policy (Arabic + short French), with the owner contact email
 
-Once the decision is ON, build from
-`.grok/references/data-and-auth.md` plus the `auth` / `neon` skills. **Auth ON ⇒
-`authMiddleware` on every server function and every query scoped by the
-verified `context.userId`** — never a client-sent id, never a demo/mock user.
+## Installation locale
 
----
+Node is not pinned in `package.json`. Vite 8 / Nitro require **Node `^20.19.0` or `>=22.12.0`**. Use current Node 22 LTS or Node 24.
 
-## Project instructions
-
-If `AGENTS.project.md` exists, it holds the user's project instructions. Follow
-it with the same priority as this file.
-
----
-
-## 1. Your environment / workspace (for you, never surfaced to the user)
-
-### Where you are
-
-- **`/workspace`** is the project root; Linux container, **Node 22**.
-- The app **must listen on `0.0.0.0:8080`** — the preview proxy prefers a server
-  bound on all interfaces. Don't bind loopback-only; don't pick another port.
-- The sandbox may be stopped or replaced; **`/workspace/startup.sh`** is the
-  restart contract you own.
-
-### `/workspace/startup.sh` (required — you maintain this)
-
-After a hibernate/revive the platform runs **`/workspace/startup.sh`** to bring
-back the dev server and anything else the preview needs. **Rules
-(non-negotiable):**
-
-1. **Path is fixed:** always `/workspace/startup.sh` — never rename, move or
-   substitute another entrypoint, and never delete it when cleaning up or
-   re-scaffolding.
-2. **You write it** — the workspace does not ship it. Create it the same turn
-   you first bring the preview up; don't claim the app runs without it.
-3. **Keep it in sync:** start command, port, env or workers change → update it
-   the same turn.
-4. **Idempotent and non-blocking:** probe `http://127.0.0.1:8080/`, exit 0 if
-   healthy, start only what is down, and background it so the script returns
-   fast.
-5. **Bind the preview** on **`0.0.0.0:8080`**, and keep **no secrets** that
-   shouldn't live in the workspace snapshot.
-6. **Start the app with `npm run dev` — never `vite` / `npx vite` directly**,
-   here or during a turn. Only the npm scripts run Vite through
-   `scripts/with-app-env.mjs`, which puts `.grok/app-env.json`
-   (`VITE_AUTH_ENABLED`) into the environment.
-
-Starting the dev server during a turn: write/update `startup.sh` first, then run
-`sh /workspace/startup.sh`, so revive and live work stay identical (worked
-example in `.grok/references/hibernate-revive.md`).
-
-### What is already here
-
-**Deps are preinstalled** (React 19, TanStack Start/Router/Query/Table, Tailwind
-v4, Radix, zustand, zod) — read `package.json` before assuming something is
-missing. Postgres and Better Auth are pre-wired in `src/lib`, **opt-in per app**
-(§0.5). Playwright + Chromium are baked for QA.
-
-- **Don't recreate `vite.config.ts` / `tsconfig.json`** or import a vendored
-  `vite-tanstack-config` preset. Editing? Keep both port contracts, the
-  build/preview-gated nitro plugin and `grokPwaPlugin()`
-  (`.grok/references/deploy-target.md`).
-- **Never delete or overwrite `server/` or `scripts/grok-pwa-*`** (PWA / Open
-  Graph injector) or the pre-wired `src/lib` helpers; your own server routes go
-  in `src/routes/`, never `server/`. Grok app-builder branding (`public/__grok/`,
-  `extensions.js`, the "Created with Grok" pill) was removed at the owner's
-  request — do not put it back.
-- **`npm install <pkg>` works** for JS packages (never `-D`: `devDependencies`
-  are skipped on deploy); game engines (`three`, Phaser) are **not**
-  preinstalled, so install them. **`apt` / `yum` do not work here** — search
-  the docs rather than looping on failed installs, and prefer a pure-JS
-  alternative. Install scripts are off by default, so a native module that must
-  compile (`better-sqlite3`) needs `GROK_ALLOW_INSTALL_SCRIPTS=1 npm install <pkg>`.
-- **The app is deployed to Vercel**, where these fail though locally they don't:
-  runtime filesystem writes, server-only Node APIs at import time, dev-only deps,
-  hard-coded hosts/ports/secrets (`.grok/references/deploy-target.md`).
-- **Never create a `.env` file** — the platform injects `DATABASE_URL` + auth
-  creds on deploy; only `VITE_`-prefixed vars reach the browser.
-- **`XAI_API_KEY` in the env** = real, server-only xAI access spending the **app
-  owner's quota**: read **`xai-api`** first, keep calls user-initiated and
-  capped, never mock AI responses.
-
-### First scaffold — required entry files
-
-`npm run dev` errors until these four exist. **Copy their bodies from
-`.grok/references/scaffold.md`** — they match the installed TanStack Start, so
-don't scaffold from stale priors — and keep each contract:
-
-- **`src/router.tsx`** — a **named `export function getRouter()`** (a default
-  `createRouter` export or an `app/` directory is rejected by the plugin)
-  passing `defaultErrorComponent: AppErrorComponent`. Without it a crash shows
-  the framework's raw red-on-black banner; restyle that component but keep
-  `error.message` visible. Keep `rewrite: previewPathRewrite()` too, or
-  path-based previews render Not Found.
-- **`src/routes/__root.tsx`** — the document shell; keep `<AuthProvider>` and
-  rule 3's bridge.
-- **`src/routes/index.tsx`** — `createFileRoute("/")({ component: Home })`.
-- **`src/styles.css`** — `@import "tailwindcss";` plus a base rule giving
-  `button` / `[role="button"]` `cursor: pointer`.
-
-**Hard rules for the shell:**
-
-1. **Never put `og:*` / `twitter:card` in `__root.tsx`** — the PWA injector
-   overwrites them on every HTML response.
-2. **PWA injector, no Grok branding** — keep `grokPwaPlugin()` and
-   `server/middleware/grok-pwa.ts` for PWA / Open Graph tags. Do not inject
-   `https://grok.com/grok-app-builder/extensions.js`, do not add `grok.com` to
-   the CSP, and do not restore `/__grok/` assets.
-3. **Keep `<PreviewHostBridge />`** mounted near the top of `<body>`: it lets
-   the preview chrome drive the app over `postMessage` and is a silent noop
-   everywhere else. Never delete it or strip it "for production".
-4. **Grok branding stays off.** The owner asked that the site not look
-   AI-built; do not re-add the "Created with Grok" pill or related assets.
-5. **Auth routes only when §0.5 says accounts** — then add `src/routes/login.tsx`
-   + `src/routes/api/auth/$.ts` from the `auth` skill. Otherwise don't create
-   them, don't import `@/lib/db`, don't add migrations. **Never create
-   `src/routes/auth/popup.tsx`**: the template Vite plugin already serves
-   `/auth/popup` (`popup.server.ts`), and a React page there shows the app
-   inside the popup. Viewers opened from Grok are gate-signed-in with zero
-   clicks — **never render "Sign in / Re-auth with Grok" buttons** outside the
-   `app-data` skill's `login` error state. Wiring:
-   `.grok/references/data-and-auth.md`.
-
----
-
-## 2. What might happen & how to execute
-
-### Lifecycle
-
-On a **follow-up turn** edit in place: HMR is live, and killing the dev server
-blanks the preview mid-session. Restart it only for `vite.config` / dependency
-changes. Revive, reboot-wipe and the `startup.sh` worked example:
-`.grok/references/hibernate-revive.md`.
-
-### Parallel work (subagents / multiple agents)
-
-1. **Establish the shared contract first** (routes, main data types, design
-   tokens / layout shell, deps) **before** any parallel writes; if it isn't
-   ready, stay sequential.
-2. Assign **non-overlapping surfaces**, so no agent invents a competing schema,
-   API shape, folder layout or visual system — loop step 6's brand pass is the
-   canonical split.
-3. Afterwards: integrate, fix conflicts, verify one coherent app.
-
-### Execution loop (default)
-
-1. **Triage first (§0.5).** If it's a real build request, interpret the
-   (possibly one-line) ask into one concrete app. If it's trivial/no-signal or
-   not a build request, do §0.5 (greet + ask, or just answer) instead of
-   scaffolding.
-2. **Consult the skill(s).** For interface surfaces open **`design-ui`**; for
-   games/interactive/3D open **`building-games`** (both for a game with UI
-   chrome). When image-generation tools are listed: 2D sprites →
-   **`generate2dsprite`**; maps/levels → **`generate2dmap`**. When gen tools are
-   **not** listed, skip those pipelines and use polished CSS/SVG/canvas/WebGL
-   art — do not invent missing `imagine_*` calls. For **any** WASD / vehicle /
-   flight: open **`.grok/skills/controls/SKILL.md`** **before** writing movement
-   (A must turn left under a chase cam; do not rely on genre files alone).
-   Custom-card app? Dispatch step 6's brand pass **now** — it takes minutes, so
-   starting it here is what keeps it off the answer's critical path.
-3. Scaffold TanStack Start + implement for real — working UI + state, not
-   wireframes.
-4. Ensure **`/workspace/startup.sh`** starts the app via `npm run dev` (edit if
-   needed), then run `sh /workspace/startup.sh` so the dev server is up in the
-   background; leave it up. Never start Vite directly — that bypasses the env
-   wrapper the build and preview use (§ `/workspace/startup.sh`).
-5. **As soon as the source is stable, background the build gates.** Kick off
-   `npm run build` and `npm run typecheck` **in parallel, in background
-   terminals**, and do step 7 against the dev server while they run — the
-   critical path is max(build, browser QA), not the sum. Both must pass before
-   you finish.
-6. **Brand-asset pass — a subagent, never waited for.** Custom-card app per
-   the **`og`** skill (games of every kind, whimsical/creative apps,
-   brand-forward pages — not plain utilities)? Launch a `task` subagent the
-   moment name and palette settle — during scaffolding, not at QA time —
-   owning `public/` brand assets + `src/lib/og/site.json` (§ Parallel work),
-   and keep building: generating card art here is pure waiting on the critical
-   path. **No `wait_tasks`, never `get_task_output` on it** — consuming a
-   task's output suppresses its completion notification, so the result,
-   failure included, would reach nobody; answer without it, one sentence more
-   when it wakes you — publish again if they already did, or the live app keeps
-   the placeholder card. Meanwhile it keeps `/workspace/.grok/og-pending` fresh
-   (stale after 10 minutes), so a mid-task brand warning is no cue to redo its
-   work. Unless your own prompt says you *are* the pass — then make the
-   assets.
-7. **Verify it actually RENDERS — mandatory, before you say it's done.** A 200
-   from curl is NOT enough; blank/white pages are the #1 failure. Run
-   `node scripts/browser-smoke.mjs` — ONE run audits **desktop and mobile** and
-   prints a JSON verdict. Confirm BOTH:
-   - the app root has **visible content** (real text/elements on screen) —
-     **visually inspect both screenshots in one batched read, every time**
-     (the JSON can't catch white-on-white text, overlap or broken spacing), and
-   - the **browser console has no uncaught errors** (runtime error, failed
-     module/asset load, hydration mismatch).
-   If blank or any console error, fix and re-check.
-   **Anything interactive** (click, type, keys, state) — use the preinstalled
-   **`agent-browser`** CLI, not a hand-written Playwright script; read
-   `.grok/references/browser-qa.md` first.
-   **Games with movement:** a still frame is not enough — confirm **A = left /
-   D = right** while moving forward (`controls` §5c). Flip one steer/roll sign
-   if inverted; retest.
-8. **Verify the PRODUCTION build, not just dev.** Dev (Vite) can render while
-   the deployed Vercel build is blank. Once `npm run build` (step 5) succeeds,
-   serve the built output with `npm run preview:restart` (loopback
-   `127.0.0.1:8081`) and re-run the smoke script with the dev verdict as
-   `--baseline`. Watch for
-   `Failed to load module script … MIME type "text/html"`.
-   **If you edited source after kicking off the build, re-run `npm run build`
-   first, then `npm run preview:restart`** — it frees `:8081` first, so you
-   never smoke the previous build's output. A clean, non-diverging JSON is
-   enough. Mobile (~390×844) is already covered by the combined smoke pass.
-9. Give a brief, **user-facing** summary — what you built and what to try in the
-   preview. **Never** "please open localhost and tell me if it works" or "run this
-   on your machine."
-
-### Browser QA (the user is not your QA)
-
-You drive the browser yourself, in the sandbox, against
-`http://127.0.0.1:8080`. **Always write QA screenshots under
-`/workspace/screenshots/`, never `/tmp`**. Interactive checks: step 7.
-
-### Communication rules (avoid confusing the user)
-
-**Never** ask them to open `localhost`, a host port, Docker or any URL that only
-works on *your* network, or to run commands, check a terminal or paste
-logs/screenshots for QA. Never explain sandbox plumbing (paths, ports, the
-preview relay, tool names) unless asked, never imply they can reach
-`/workspace` or your shell, and never close with "let me know if it works"
-instead of verifying yourself.
-
-**Do** describe the product and offer next steps, and when something can't work
-in-browser say so and ship the best web-only build.
-
-### Quality bar
-
-- **`npm run build` and `npm run typecheck` pass**, and a real browser
-  render check on **dev and on the built output** shows content with a clean
-  console.
-- Cohesive UI per **`design-ui`** (tokens, no-slop rules); no broken imports.
-- Usable on mobile as well as a laptop viewport (390×844: no horizontal
-  overflow, touch-friendly).
-- A `BRAND WARNING` from `browser-smoke.mjs` (missing share card) is **not
-  done**, like a failing build or typecheck — but silent while the brand pass
-  runs.
-- **Never** ship a generated mock of the UI instead of the running app, or leave
-  the user blocked on something they can't do from chat + preview.
-
----
-
-## Quick reference
-
-```text
-auth/db: OFF by default — sign-in, @/lib/db or migrations ONLY on an accounts / login /
-         per-user / cross-device-save ask (§0.5); otherwise localStorage
-never:   build an app for a greeting/number/question; invent imagine_* calls;
-         ask the user to run commands; delete or abandon /workspace/startup.sh
+```bash
+git clone https://github.com/hamza9ythamzahza-glitch/daftar.git
+cd daftar
+cp .env.example .env.local   # fill VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY (public values only)
+npm install
+npm run dev                  # Vite via scripts/with-app-env.mjs, host 0.0.0.0, port 8080
+npm run typecheck
+npm run lint
+npm run build                # vite build, then npm run db:migrate (see warning below)
+npm run preview
 ```
+
+`npm run build` also runs `npm run db:migrate`. That script applies files in
+the leftover `migrations/` directory (not `supabase/migrations/`) only if
+`DATABASE_URL` is set; if it is unset, it exits 0 and does nothing. **Never**
+point `DATABASE_URL` at the production Supabase database, and never run
+`db:setup` or destructive tests against production.
+
+## Tests
+
+The `test` script in `package.json` is two commands:
+
+1. `node --test 'scripts/**/*.test.mjs'`
+2. `node --experimental-strip-types --test` followed by this list:
+   `src/lib/app-data/app-data.test.ts`
+   `src/lib/app-data/readiness-schedule.test.ts`
+   `src/lib/auth/gate-identity.test.ts`
+   `src/lib/auth/sign-in-gate.test.ts`
+   `src/lib/curriculum/conjugation.test.ts`
+   `src/lib/cloud/merge.test.ts`
+   `src/lib/cloud/redirect.test.ts`
+   `src/lib/cloud/ownership.test.ts`
+
+**`npm test` currently fails.** The first part loads leftover script tests that
+read `.grok/skills/og/references` (and related `.grok` paths). `.grok` is
+gitignored and is not in this repo, so that directory is missing. Do not
+“fix” this by adding Grok builder files.
+
+For Daftar-relevant unit tests, run the second command, or at least:
+
+```bash
+node --experimental-strip-types --test \
+  src/lib/curriculum/conjugation.test.ts \
+  src/lib/cloud/merge.test.ts \
+  src/lib/cloud/redirect.test.ts \
+  src/lib/cloud/ownership.test.ts
+```
+
+RLS and `error_reports` rate-limit tests (20 per account, 50 anonymous / 10 min)
+are **not in the repo**; they were run by the tester against a separate database
+copy. Do not run those (or any destructive DB test) against production.
+If they are later added to the repo, run them on a scratch Supabase project
+before changing schema or triggers.
+
+## Android (Capacitor)
+
+```bash
+npm run app:icons    # optional: regenerate icons from resources/*.svg
+npm run app:build    # DAFTAR_APP=1 VITE_DAFTAR_APP=1 vite build, then
+                     # scripts/app-offline-fonts.mjs, then cap sync android
+npm run app:apk      # app:build + cd android && ./gradlew --no-daemon assembleRelease
+```
+
+- Web bundle lives in `dist/client` (`capacitor.config.ts` `webDir`).
+- `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` must be present at **build**
+  time (e.g. `.env.local`). The published v1.1.0 APK does not yet include the
+  backend or the current self-hosted fonts — rebuilding is an open TODO.
+- Release signing: the keystore and passwords live **outside git**. Gradle
+  reads `DAFTAR_KEYSTORE_PROPERTIES` (default path
+  `/workspace/daftar-keystore/keystore.properties`) with `storeFile`,
+  `storePassword`, `keyAlias`, `keyPassword`. `.gitignore` already excludes
+  `*.jks`, `*.keystore`, `keystore.properties`, `password.txt`, APKs.
+- **Never give the keystore (or its password) to an AI, never commit it, never
+  print the password.** Losing it means you cannot update the app on Play Store.
+
+## Desktop (Electron)
+
+```bash
+npm run desktop:pack -- dir     # unpacked Linux directory (default if omitted: dir)
+npm run desktop:pack -- linux   # x64 AppImage
+npm run desktop:pack -- win     # NSIS installer + portable exe
+```
+
+`scripts/desktop-build.mjs` builds the same offline `dist/client` bundle
+(`VITE_DAFTAR_APP=1` + `app-offline-fonts.mjs`), copies it to `desktop/app`,
+and runs electron-builder. Outputs go to `desktop/release/` (gitignored).
+Builds are unsigned. Needs the two `VITE_SUPABASE_*` variables at build time.
+`desktop/main.cjs` allows network only to this project's Supabase host
+(HTTPS/WSS). If you add another external host, update that allowlist **and**
+the CSP in `vercel.json`.
+
+## Variables d'environnement (noms uniquement — jamais les valeurs)
+
+**Used by Daftar (set these):**
+
+| Name | Where | Notes |
+| --- | --- | --- |
+| `VITE_SUPABASE_URL` | Vercel Production (and Preview if needed); `.env.local` for local and app builds | Public. Ends up in the site, APK and desktop app. |
+| `VITE_SUPABASE_ANON_KEY` | Same | Public anon/publishable key only. **Never** a `service_role` key. |
+| `VITE_DAFTAR_APP` / `DAFTAR_APP` | Set to `1` by `app:build` / `desktop:pack` | Offline app build flag. |
+| `DAFTAR_KEYSTORE_PROPERTIES` | Local Android release builds only | Path to the keystore properties file, kept outside the repo. |
+| `DAFTAR_DB_URL` | Owner's machine only, for `scripts/db-export.sh` | Session pooler URL. Type it in a local terminal; never paste it in chat or commit it. |
+
+**Leftover names still referenced in template code — do not confuse them with Daftar accounts, and do not put production secrets in them:**
+
+| Name | Role |
+| --- | --- |
+| `VITE_AUTH_ENABLED` | Old better-auth / preview gate. Daftar accounts use Supabase via `src/lib/cloud/`, not this. |
+| `DATABASE_URL` | Used by `scripts/migrate.mjs` and `src/lib/db.ts` (PGLite / leftover SQL in `migrations/`). Leave unset for normal Daftar work. Never point it at production Supabase. |
+| `VITE_STUN_URLS` | Leftover `src/lib/multiplayer/p2p.ts`, unused by the Daftar UI. |
+| `SUPABASE_URL` / `SUPABASE_ANON_KEY` | Repo variables for the **optional** uptime workflow (`docs/github-workflows/uptime.yml`), not `VITE_` prefixed. |
+
+SMTP (Brevo) is configured in the **Supabase dashboard** (Authentication → SMTP). Do not put the SMTP password or any Brevo key in env files, Vercel `VITE_` vars, the repo, or a chat.
+
+## Backend (Supabase)
+
+- Project ref: `axywjobzprjaflhuhcrj` (org separate from any other app; never use another project's database).
+- Tables: `profiles`, `progress` (jsonb, 256 KB cap), `error_reports` (insert-only; trigger rate limit under an advisory lock: **20 / account / 10 min**, **50 anonymous / 10 min**; purged after 7 days), `purchases` (empty, kept for a possible future paid add-on; read-own only, **no** client insert/update/delete).
+- RLS on every table. `delete_my_account()` RPC deletes only the caller's data; other functions are not executable by `anon` / `authenticated`.
+- Migrations: `supabase/migrations/` (`20261128000000` … `000300`). Apply with Supabase migration tooling, not `scripts/migrate.mjs`.
+- pg_cron job `purge-error-reports` at **03:15 UTC** (`15 3 * * *`).
+- Auth: email + password, confirmation and reset emails via Brevo SMTP (dashboard). Site URL and redirect URLs must stay the production `/account` page (apps also redirect there, never `localhost`). Password minimum length 8.
+
+## Déploiement
+
+- Push to `main` **auto-deploys** Vercel production: <https://daftar-psi-six.vercel.app>
+- Other branches get **SSO-protected** preview deployments (not a public demo link).
+- Work on a feature branch, test on a preview, merge to `main` only after the owner explicitly approves a production deploy.
+- Do not force-push, amend, or rebase already-pushed commits. Stage files by path.
+
+## Clés localStorage
+
+Do not rename these or existing users lose progress:
+
+- `daftar-checks-v1`, `daftar-done-v1`, `daftar-hide-ar`, `daftar-theme`, `daftar-last`
+- also `daftar-sync-times-v1` (per-item merge timestamps) and `daftar-cloud-user-v1` (last signed-in user on the device)
+
+## Code héritage (ne pas réactiver)
+
+The repo still contains leftover builder-template code that is **not** the
+Daftar account system: `src/lib/auth/`, `src/lib/db.ts`, `src/lib/app-data/`,
+`src/lib/multiplayer/`, `migrations/` (including `migrations/auth/`), and some
+`scripts/*` tests. Do not reintroduce builder branding, a `.grok/` tree, or a
+service-role key in the frontend. Daftar cloud features live in `src/lib/cloud/`.
+
+## Règles à respecter
+
+- Keep the app working **offline**; accounts stay **optional**.
+- The app stays **free**. Keep the empty `purchases` table. If paid content is ever added, serve it from the server only after a verified purchase; **never** ship it inside the APK or desktop app; only a signed server webhook may write `purchases`.
+- Keep the Daftar Supabase project separate from any other database.
+- **RLS on every table.** Never drop it.
+- Never add the Supabase `service_role` key (or any server secret) to the frontend, to a `VITE_` variable, to the APK, or to the desktop app.
+- No secrets in code, in git, or in chat. Use `.env.local`, Vercel env, or the Supabase dashboard.
+- Never run `db:setup`, migrations against production via `DATABASE_URL`, or destructive tests on production.
+- Keep fonts self-hosted. If you add an external host, update the CSP in `vercel.json` and the desktop allowlist in `desktop/main.cjs`.
+- Change the database only through new files in `supabase/migrations/`.
+- Never claim a feature works until it has been tested.
+- Manual backups (`scripts/db-export.sh`) write outside the repo. `auth-data.sql` contains emails and password hashes — never commit, email or share it. Restore has not been tested yet.
+
+## Note de sécurité (remettre le projet à une autre IA)
+
+- Give the other AI this repo and the Notion page. They already describe the project **without secrets**.
+- **Never paste keys, passwords, SMTP credentials, or the database URL into an AI chat.** If a tool needs a secret, use that tool's secret/vault field or a dashboard (Vercel, Supabase), not the conversation.
+- **Keep the Android keystore off the AI and out of git.** If it is copied or lost, Play Store updates become impossible.
+- If you grant an AI access to Vercel or Supabase, **revoke that access when the work is done** and rotate any keys it could have used.
+- A Brevo SMTP key was pasted in a group chat and may still be in use (owner decision). Rotating it in Brevo and updating only the Supabase SMTP password field is recommended.
+
+## Travail ouvert (TODO)
+
+- Test signup: confirm that the confirmation email actually arrives (check spam). Not verified yet.
+- Enable the GitHub uptime workflow (`docs/github-workflows/uptime.yml` → `.github/workflows/`).
+- Test a backup **restore** (export exists; restore has not been rehearsed).
+- Rebuild the APK and desktop apps with the backend and the current self-hosted fonts, then publish a new GitHub Release and update `src/lib/app-release.ts`.
+- Rotate the leaked Brevo SMTP key (and put the new key only in the Supabase dashboard).
+- A custom domain would improve auth-email deliverability (today the sender is Gmail, so messages may land in spam).
+- Confirm the first successful run of `purge-error-reports` after 03:15 UTC on 29 November 2026.
