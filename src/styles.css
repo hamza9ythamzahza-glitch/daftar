@@ -19,10 +19,10 @@
   --color-a1: #c23b22;
   --color-a2: #c23b22;
   --color-b1: #c23b22;
-  --font-sans: "Source Sans 3", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
-  --font-display: "Noto Naskh Arabic", "Fraunces", Georgia, serif;
-  --font-latin: "Source Sans 3", "IBM Plex Sans Arabic", sans-serif;
-  --font-latin-display: "Fraunces", "Noto Naskh Arabic", Georgia, serif;
+  --font-sans: "Rubik", "Segoe UI", Tahoma, sans-serif;
+  --font-display: "Reem Kufi", "Young Serif", Georgia, serif;
+  --font-latin: "Rubik", sans-serif;
+  --font-latin-display: "Young Serif", "Reem Kufi", Georgia, serif;
   --radius-card: 1rem;
 }
 
