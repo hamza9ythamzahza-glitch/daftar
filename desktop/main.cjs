@@ -3,8 +3,10 @@
  * Daftar desktop (Electron). Serves the offline web bundle (desktop/app, a copy
  * of `npm run app:build` output) from a private `app://daftar/` origin, so
  * absolute asset paths (/assets/…) and localStorage (progress) work and no
- * network server is needed. All network requests are blocked: the app is
- * fully offline. External links open in the system browser.
+ * network server is needed. The lessons work fully offline. The ONLY network
+ * access allowed is HTTPS/WSS to Daftar's Supabase project (optional account
+ * + progress sync); every other request is blocked. External links open in
+ * the system browser.
  */
 const { app, BrowserWindow, Menu, protocol, session, shell } = require("electron");
 const fs = require("node:fs");
@@ -12,6 +14,8 @@ const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 
 const ORIGIN = "app://daftar";
+/** Daftar's Supabase project (public API host; protected by Row Level Security). */
+const SUPABASE_HOST = "axywjobzprjaflhuhcrj.supabase.co";
 const ROOT = path.join(__dirname, "app");
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -68,6 +72,15 @@ function registerAppProtocol() {
       },
     });
   });
+}
+
+function isSupabase(url) {
+  try {
+    const u = new URL(url);
+    return (u.protocol === "https:" || u.protocol === "wss:") && u.host === SUPABASE_HOST;
+  } catch {
+    return false;
+  }
 }
 
 function isInternal(url) {
@@ -157,11 +170,12 @@ if (!gotLock) {
   });
   app.whenReady().then(() => {
     registerAppProtocol();
-    // Fully offline: only the private app:// origin (and devtools/data/blob) may load.
+    // Only the private app:// origin (and devtools/data/blob) plus Supabase may load.
     session.defaultSession.webRequest.onBeforeRequest((details, callback) => {
       const u = details.url;
       const ok =
         isInternal(u) ||
+        isSupabase(u) ||
         u.startsWith("data:") ||
         u.startsWith("blob:") ||
         u.startsWith("devtools:") ||

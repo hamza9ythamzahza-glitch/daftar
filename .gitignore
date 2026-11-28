@@ -25,3 +25,8 @@ android/local.properties
 /desktop/app/
 /desktop/release/
 /desktop/node_modules/
+
+# Local env files (never commit)
+.env
+.env.local
+.env.*.local

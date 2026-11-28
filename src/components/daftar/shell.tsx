@@ -1,6 +1,22 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Check, Eye, EyeOff, Home, ListTree, Menu, Moon, Search, Sun, X } from "lucide-react";
+import {
+  Check,
+  Cloud,
+  Eye,
+  EyeOff,
+  Home,
+  ListTree,
+  Menu,
+  Moon,
+  Search,
+  Sun,
+  UserRound,
+  X,
+} from "lucide-react";
+import { CLOUD_ENABLED } from "@/lib/cloud/config";
+import { installGlobalErrorLogging } from "@/lib/cloud/log";
+import { startCloud, useCloud } from "@/lib/cloud/sync";
 import { groups, pageById, pages } from "@/lib/curriculum";
 import { useDaftar } from "./store";
 import { SearchPalette } from "./search";
@@ -12,7 +28,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [drawer, setDrawer] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
-  useEffect(() => hydrate(), [hydrate]);
+  useEffect(() => {
+    hydrate();
+    installGlobalErrorLogging();
+    startCloud();
+  }, [hydrate]);
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
@@ -120,7 +140,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           <TopBar />
           {children}
           <footer className="mt-14 border-t border-line pt-6 pb-6 text-center text-sm text-muted">
-            تقدّمك محفوظ على هذا الجهاز فقط. · اضغط <kbd className="font-latin">/</kbd> للبحث.
+            {CLOUD_ENABLED
+              ? "تقدّمك محفوظ على هذا الجهاز، ومع حسابك يُزامَن بين أجهزتك."
+              : "تقدّمك محفوظ على هذا الجهاز فقط."}{" "}
+            · اضغط <kbd className="font-latin">/</kbd> للبحث. ·{" "}
+            <Link to="/privacy" className="underline hover:text-terra">
+              سياسة الخصوصية
+            </Link>
           </footer>
         </main>
       </div>
@@ -160,6 +186,7 @@ function TopBar() {
         <Search className="size-4" />
         ابحث: ser، gustar، الطقس…
       </button>
+      {CLOUD_ENABLED ? <AccountLink /> : null}
       <button
         type="button"
         aria-pressed={hideAr}
@@ -171,6 +198,21 @@ function TopBar() {
         {hideAr ? "إظهار العربية" : "إخفاء العربية"}
       </button>
     </div>
+  );
+}
+
+function AccountLink() {
+  const session = useCloud((s) => s.session);
+  return (
+    <Link
+      to="/account"
+      className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-sheet px-3 py-2 text-sm font-semibold shadow-sm hover:border-terra"
+      activeProps={{ className: "border-terra text-terra" }}
+      data-testid="account-link"
+    >
+      {session ? <Cloud className="size-4" /> : <UserRound className="size-4" />}
+      {session ? "حسابي" : "دخول"}
+    </Link>
   );
 }
 

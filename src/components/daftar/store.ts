@@ -8,12 +8,28 @@ const KEYS = {
   hide: "daftar-hide-ar",
   theme: "daftar-theme",
   last: "daftar-last",
+  /** per-item change times, used to merge progress with the account (sync) */
+  times: "daftar-sync-times-v1",
 } as const;
+
+type Times = { checks: Record<string, number>; done: Record<string, number> };
+
+function readTimes(): Times {
+  try {
+    const raw = localStorage.getItem(KEYS.times);
+    const t = raw ? (JSON.parse(raw) as Partial<Times>) : {};
+    return { checks: t.checks ?? {}, done: t.done ?? {} };
+  } catch {
+    return { checks: {}, done: {} };
+  }
+}
 
 type State = {
   ready: boolean;
   checks: Record<string, boolean>;
   done: Record<string, boolean>;
+  checksT: Record<string, number>;
+  doneT: Record<string, number>;
   hideAr: boolean;
   theme: Theme;
   last: string | null;
@@ -25,6 +41,13 @@ type State = {
   toggleTheme: () => void;
   visit: (id: string) => void;
   setSearchOpen: (v: boolean) => void;
+  /** Replace progress with a merged copy (from cloud sync). */
+  applyProgress: (p: {
+    checks: Record<string, boolean>;
+    checksT: Record<string, number>;
+    done: Record<string, boolean>;
+    doneT: Record<string, number>;
+  }) => void;
 };
 
 function readJson(key: string): Record<string, boolean> {
@@ -48,6 +71,8 @@ export const useDaftar = create<State>((set, get) => ({
   ready: false,
   checks: {},
   done: {},
+  checksT: {},
+  doneT: {},
   hideAr: false,
   theme: "light",
   last: null,
@@ -65,10 +90,13 @@ export const useDaftar = create<State>((set, get) => ({
     } catch {
       /* ignore */
     }
+    const times = readTimes();
     set({
       ready: true,
       checks: readJson(KEYS.checks),
       done: readJson(KEYS.done),
+      checksT: times.checks,
+      doneT: times.done,
       theme,
       hideAr,
       last,
@@ -76,13 +104,23 @@ export const useDaftar = create<State>((set, get) => ({
   },
   toggleCheck: (id) => {
     const checks = { ...get().checks, [id]: !get().checks[id] };
-    set({ checks });
+    const checksT = { ...get().checksT, [id]: Date.now() };
+    set({ checks, checksT });
     save(KEYS.checks, JSON.stringify(checks));
+    save(KEYS.times, JSON.stringify({ checks: checksT, done: get().doneT }));
   },
   toggleDone: (id) => {
     const done = { ...get().done, [id]: !get().done[id] };
-    set({ done });
+    const doneT = { ...get().doneT, [id]: Date.now() };
+    set({ done, doneT });
     save(KEYS.done, JSON.stringify(done));
+    save(KEYS.times, JSON.stringify({ checks: get().checksT, done: doneT }));
+  },
+  applyProgress: ({ checks, checksT, done, doneT }) => {
+    set({ checks, checksT, done, doneT });
+    save(KEYS.checks, JSON.stringify(checks));
+    save(KEYS.done, JSON.stringify(done));
+    save(KEYS.times, JSON.stringify({ checks: checksT, done: doneT }));
   },
   setHideAr: (hideAr) => {
     set({ hideAr });
