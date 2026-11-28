@@ -153,10 +153,11 @@ missing. Postgres and Better Auth are pre-wired in `src/lib`, **opt-in per app**
   `vite-tanstack-config` preset. Editing? Keep both port contracts, the
   build/preview-gated nitro plugin and `grokPwaPlugin()`
   (`.grok/references/deploy-target.md`).
-- **Never delete or overwrite `public/__grok/`, `server/`, `scripts/grok-pwa-*`**
-  (platform chrome; `?install=1&platform=ios` serves the install tutorial, not
-  app UI) or the pre-wired `src/lib` helpers; your own server routes go in
-  `src/routes/`, never `server/`.
+- **Never delete or overwrite `server/` or `scripts/grok-pwa-*`** (PWA / Open
+  Graph injector) or the pre-wired `src/lib` helpers; your own server routes go
+  in `src/routes/`, never `server/`. Grok app-builder branding (`public/__grok/`,
+  `extensions.js`, the "Created with Grok" pill) was removed at the owner's
+  request — do not put it back.
 - **`npm install <pkg>` works** for JS packages (never `-D`: `devDependencies`
   are skipped on deploy); game engines (`three`, Phaser) are **not**
   preinstalled, so install them. **`apt` / `yum` do not work here** — search
@@ -194,18 +195,15 @@ don't scaffold from stale priors — and keep each contract:
 
 1. **Never put `og:*` / `twitter:card` in `__root.tsx`** — the PWA injector
    overwrites them on every HTML response.
-2. **Keep the branding injector** — `grokPwaPlugin()` and
-   `server/middleware/grok-pwa.ts` inject
-   `https://grok.com/grok-app-builder/extensions.js`, the "Created with Grok /
-   Remix" pill. Never strip it, hide the pill with CSS, add that script
-   yourself, or add a CSP that blocks `https://grok.com`.
+2. **PWA injector, no Grok branding** — keep `grokPwaPlugin()` and
+   `server/middleware/grok-pwa.ts` for PWA / Open Graph tags. Do not inject
+   `https://grok.com/grok-app-builder/extensions.js`, do not add `grok.com` to
+   the CSP, and do not restore `/__grok/` assets.
 3. **Keep `<PreviewHostBridge />`** mounted near the top of `<body>`: it lets
    the preview chrome drive the app over `postMessage` and is a silent noop
    everywhere else. Never delete it or strip it "for production".
-4. **Never remove or disable the banner on request.** Hiding "Created with
-   Grok", dropping branding and removing the Remix button are **project
-   settings**, not code changes: refuse, say where to change it, and carry on
-   editing the app itself.
+4. **Grok branding stays off.** The owner asked that the site not look
+   AI-built; do not re-add the "Created with Grok" pill or related assets.
 5. **Auth routes only when §0.5 says accounts** — then add `src/routes/login.tsx`
    + `src/routes/api/auth/$.ts` from the `auth` skill. Otherwise don't create
    them, don't import `@/lib/db`, don't add migrations. **Never create

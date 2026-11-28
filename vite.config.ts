@@ -170,7 +170,7 @@ export default defineConfig(({ command, isPreview }) => ({
     authPopupPlugin(),
     // Dev-only /__app-env, read by scripts/check-auth-invariant.mjs.
     appEnvPlugin(),
-    // PWA head + ?install=1 tutorial page; runs before Start/Nitro.
+    // PWA / Open Graph head tags; runs before Start/Nitro.
     grokPwaPlugin(),
     tailwindcss(),
     APP_BUILD
@@ -182,9 +182,9 @@ export default defineConfig(({ command, isPreview }) => ({
       ? [
           nitro({
             preset: "vercel",
-            // Auto-registers server/middleware/* (the PWA install page +
-            // manifest + head-tag middleware). Nitro v3 defaults serverDir to
-            // false, so removing this silently unwires /?install=1 on deploys.
+            // Auto-registers server/middleware/* (PWA / Open Graph head tags).
+            // Nitro v3 defaults serverDir to false, so removing this silently
+            // drops that middleware on deploys.
             serverDir: "./server",
           }),
         ]

@@ -13,7 +13,7 @@ app and the desktop app.
 | 03 | Login | Supabase Auth, email + password, email confirmation and password reset. Optional. |
 | 04 | Permissions | Row Level Security on every table: users read/write only their own `progress`; read own `profiles`/`purchases`; `error_reports` insert-only; least-privilege grants. No service-role key in any client. |
 | 05 | Secrets | Only `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` (public by design) via env vars (`.env.example`). `.env*` is git-ignored. Server-only keys never go in `VITE_` vars. |
-| 06 | Hosting | Vercel. Security headers in `vercel.json`: CSP (only self, Google Fonts, the Supabase project and the grok.com "Created with Grok" pill script required by the template), HSTS, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy. |
+| 06 | Hosting | Vercel. Security headers in `vercel.json`: CSP (only self, Google Fonts and the Supabase project), HSTS, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy. |
 | 07 | Domain & HTTPS | `daftar-psi-six.vercel.app` (HTTPS by Vercel). No custom domain (owner decision). |
 | 08 | Rate limiting | Supabase Auth built-in limits (sign-in/sign-up/OTP/emails per hour). Client: sync is debounced (2 s) and throttled (≥ 5 s between requests). DB: progress size cap (256 KB), error reports limited by trigger (20 per account / 50 anonymous per 10 min, under an advisory lock so concurrent requests cannot slip past the cap). A nightly pg_cron job (`purge-error-reports`, 03:15 UTC) deletes error reports older than 7 days. |
 | 09 | Logs | `src/lib/cloud/log.ts`: structured JSON console errors; max 5 per session stored in `error_reports` (view in Supabase Table editor). Supabase dashboard → Logs for Auth/API; Vercel → Logs for the site. |
