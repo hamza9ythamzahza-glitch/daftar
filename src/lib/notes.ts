@@ -1,5 +1,6 @@
 import { practiceSections } from "./study-pack";
 import { extraSections } from "./extra-sections";
+import type { VocabRow } from "./curriculum/types";
 
 export type Example = { es: string; ar: string };
 export type Line = { es: string; ar: string };
@@ -19,7 +20,9 @@ export type Block =
   | { type: "pairs"; caption?: string; items: Line[] }
   | { type: "dialogue"; title: string; lines: { who: string; es: string; ar: string }[] }
   | { type: "reading"; level: string; title: string; es: string; ar: string }
-  | { type: "quiz"; title: string; intro?: string; items: QuizItem[] };
+  | { type: "quiz"; title: string; intro?: string; items: QuizItem[] }
+  | { type: "vocab"; title: string; rows: VocabRow[] }
+  | { type: "verbs" };
 
 export type Section = {
   id: string;
@@ -1206,6 +1209,7 @@ const core: Section[] = [
   },
 ];
 
+/** The original notebook pages, kept as guides and level reviews. */
 export const sections: Section[] = [
   core[0],
   extraSections.nutq,
@@ -1214,19 +1218,3 @@ export const sections: Section[] = [
   extraSections.tamarin,
   ...core.slice(4),
 ];
-
-export const navGroups: { label: string; ids: string[] }[] = [
-  { label: "المنهج", ids: ["tariq", "nutq", "a1", "a2", "b1"] },
-  { label: "التدريب", ids: ["kalimat", "jomal", "hiwar", "nusus", "tamarin"] },
-  { label: "المراجع", ids: ["af3al", "masadir", "program", "imtihan"] },
-];
-
-export function allChecks(): Check[] {
-  const out: Check[] = [];
-  for (const section of sections) {
-    for (const block of section.blocks) {
-      if (block.type === "checks") out.push(...block.items);
-    }
-  }
-  return out;
-}

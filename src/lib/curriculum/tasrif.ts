@@ -1,0 +1,141 @@
+import type { Section } from "../notes";
+import { TENSES } from "./conjugation";
+
+export const tasrif: Section = {
+  id: "tasrif",
+  nav: "التصريف",
+  kicker: "Conjugación",
+  title: "جداول تصريف الأفعال",
+  lede: "سبعة أزمنة لستة وعشرين فعلًا: النماذج المنتظمة الثلاثة وأهم الأفعال الشاذة، مع الأمر واسم المفعول والـ gerundio، ثم ser و estar والأفعال مثل gustar والأفعال الانعكاسية.",
+  blocks: [
+    {
+      type: "table",
+      caption: "الأزمنة ومتى تستعمل كلًّا منها",
+      headers: ["الزمن", "بالعربية", "متى"],
+      rows: TENSES.map((t) => [t.es, t.ar, t.use]),
+    },
+    {
+      type: "callout",
+      tone: "tip",
+      title: "كيف تستعمل الجداول",
+      text: "اختر الفعل ثم الزمن. الأشكال الملوّنة شاذة أو تختلف عن النموذج المنتظم. اقرأ العمود بصوت عالٍ مع الضمير: yo hablo، tú hablas…",
+    },
+    { type: "verbs" },
+    { type: "h", text: "ser و estar في كل الأزمنة" },
+    {
+      type: "table",
+      ltr: true,
+      headers: ["", "ser", "estar"],
+      rows: [
+        [
+          "Presente",
+          "soy, eres, es, somos, sois, son",
+          "estoy, estás, está, estamos, estáis, están",
+        ],
+        [
+          "Indefinido",
+          "fui, fuiste, fue, fuimos, fuisteis, fueron",
+          "estuve, estuviste, estuvo, estuvimos, estuvisteis, estuvieron",
+        ],
+        [
+          "Imperfecto",
+          "era, eras, era, éramos, erais, eran",
+          "estaba, estabas, estaba, estábamos, estabais, estaban",
+        ],
+        ["Perfecto", "he sido…", "he estado…"],
+        ["Futuro", "seré, serás, será…", "estaré, estarás, estará…"],
+        [
+          "Subjuntivo",
+          "sea, seas, sea, seamos, seáis, sean",
+          "esté, estés, esté, estemos, estéis, estén",
+        ],
+      ],
+    },
+    {
+      type: "table",
+      caption: "متى ser ومتى estar",
+      headers: ["ser", "estar"],
+      rows: [
+        ["الهوية والاسم: Soy Hamza.", "المكان: Estoy en Tánger."],
+        ["الجنسية والأصل: Es de Fez.", "الحالة: Está cansada."],
+        ["المهنة: Es médico.", "النتيجة: La tienda está cerrada."],
+        ["الطبع والشكل: Es alto y simpático.", "المزاج: Estamos contentos."],
+        ["الوقت والتاريخ: Hoy es lunes. Son las dos.", "estar + gerundio: Está lloviendo."],
+        ["مكان الحدث: La boda es en Rabat.", "bien / mal: Está bien."],
+      ],
+    },
+    { type: "h", text: "الأفعال مثل gustar" },
+    {
+      type: "p",
+      text: "الشخص يأتي في صيغة ضمير مفعول (me, te, le, nos, os, les)، والفعل يتفق مع الشيء: مفرد أو مصدر ← gusta، جمع ← gustan.",
+    },
+    {
+      type: "table",
+      headers: ["الضمير", "gustar", "encantar", "doler"],
+      rows: [
+        ["(a mí) me", "gusta / gustan", "encanta / encantan", "duele / duelen"],
+        ["(a ti) te", "gusta / gustan", "encanta / encantan", "duele / duelen"],
+        ["(a él, ella, usted) le", "gusta / gustan", "encanta / encantan", "duele / duelen"],
+        ["(a nosotros) nos", "gusta / gustan", "encanta / encantan", "duele / duelen"],
+        ["(a vosotros) os", "gusta / gustan", "encanta / encantan", "duele / duelen"],
+        ["(a ellos, ustedes) les", "gusta / gustan", "encanta / encantan", "duele / duelen"],
+      ],
+    },
+    {
+      type: "vocab",
+      title: "أفعال أخرى بالتركيب نفسه",
+      rows: [
+        ["interesar", "يهمّ"],
+        ["molestar", "يزعج"],
+        ["apetecer", "يرغب فيه الآن"],
+        ["importar", "يهمّ / يمانع"],
+        ["parecer", "يبدو"],
+        ["quedar", "يتبقّى / يليق"],
+        ["faltar", "ينقص"],
+        ["preocupar", "يُقلق"],
+        ["sorprender", "يفاجئ"],
+        ["dar miedo", "يخيف"],
+        ["dar igual", "سيّان عنده"],
+        ["costar (o→ue)", "يصعب عليه"],
+      ],
+    },
+    { type: "h", text: "الأفعال الانعكاسية: levantarse" },
+    {
+      type: "table",
+      headers: ["الضمير", "Presente", "Indefinido", "Perfecto"],
+      rows: [
+        ["yo", "me levanto", "me levanté", "me he levantado"],
+        ["tú", "te levantas", "te levantaste", "te has levantado"],
+        ["él / ella / usted", "se levanta", "se levantó", "se ha levantado"],
+        ["nosotros", "nos levantamos", "nos levantamos", "nos hemos levantado"],
+        ["vosotros", "os levantáis", "os levantasteis", "os habéis levantado"],
+        ["ellos / ustedes", "se levantan", "se levantaron", "se han levantado"],
+      ],
+    },
+    {
+      type: "list",
+      items: [
+        "الأمر: levántate (tú)، levántese (usted)، levantaos (vosotros)، levántense (ustedes). والنفي: no te levantes.",
+        "مع المصدر والـ gerundio يلتصق الضمير: Voy a levantarme. Estoy duchándome.",
+        "أفعال انعكاسية شائعة: llamarse، despertarse، ducharse، vestirse، acostarse، sentarse، quedarse، irse، casarse، enfadarse، acordarse de.",
+        "بعضها يتغيّر معناه: ir (ذهب) / irse (انصرف)، quedar (تواعد) / quedarse (بقي)، llamar (اتصل) / llamarse (اسمه).",
+      ],
+    },
+    {
+      type: "quiz",
+      title: "تمرين سريع على التصريف",
+      items: [
+        { q: "tener — yo, indefinido", a: "tuve" },
+        { q: "hacer — él, indefinido", a: "hizo" },
+        { q: "ir — nosotros, imperfecto", a: "íbamos" },
+        { q: "decir — yo, futuro", a: "diré" },
+        { q: "poder — tú, condicional", a: "podrías" },
+        { q: "ser — ellos, subjuntivo", a: "sean" },
+        { q: "volver — participio", a: "vuelto" },
+        { q: "dormir — ellos, indefinido", a: "durmieron" },
+        { q: "salir — tú, imperativo", a: "sal" },
+        { q: "levantarse — yo, perfecto", a: "me he levantado" },
+      ],
+    },
+  ],
+};
