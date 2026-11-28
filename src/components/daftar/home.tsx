@@ -10,15 +10,20 @@ import {
   Sparkles,
 } from "lucide-react";
 import { groups, pageById, pages, totals, unitStats, units } from "@/lib/curriculum";
-import { VERBS } from "@/lib/curriculum/conjugation";
+import { TENSES, VERBS } from "@/lib/curriculum/conjugation";
 import { useDaftar } from "./store";
 
 const QUICK = [
-  { id: "tasrif", icon: BookA, label: "جداول التصريف", note: `${VERBS.length} فعلًا × 7 أزمنة` },
+  {
+    id: "tasrif",
+    icon: BookA,
+    label: "جداول التصريف",
+    note: `${VERBS.length} فعلًا × ${TENSES.length} زمنًا`,
+  },
   { id: "ibarat", icon: MessagesSquare, label: "كتيّب العبارات", note: "الفندق، المطعم، الطوارئ…" },
   { id: "nutq", icon: Languages, label: "دليل النطق", note: "الأبجدية والنبر" },
   { id: "khada3", icon: Sparkles, label: "كلمات خادعة", note: "وكلمات من أصل عربي" },
-  { id: "qiraa", icon: BookOpenText, label: "نصوص مع الترجمة", note: "من A1 إلى B1" },
+  { id: "qiraa", icon: BookOpenText, label: "نصوص مع الترجمة", note: "من A1 إلى C2" },
   { id: "af3al", icon: Library, label: "قائمة الأفعال", note: "بترتيب الأهمية" },
 ];
 
@@ -43,7 +48,7 @@ export function HomeView() {
           Español · العربية
         </p>
         <h1 className="relative mt-2 font-display text-4xl leading-tight font-bold sm:text-5xl">
-          دفتر الإسبانية من الصفر إلى B1
+          دفتر الإسبانية من الصفر إلى C2
         </h1>
         <p className="relative mt-4 max-w-xl text-lg leading-relaxed text-on-ink/75">
           {t.units} وحدة مرتبة حسب المستوى. في كل وحدة: الأهداف، والمفردات مع النطق والمعنى،

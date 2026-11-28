@@ -1,0 +1,218 @@
+import type { Section } from "../notes";
+
+export const reviewB2: Section = {
+  id: "b2",
+  nav: "B2",
+  kicker: "Avanzado",
+  title: "B2 — دافِع عن رأيك بطلاقة",
+  lede: "تفهم الأفكار الرئيسية في نصوص معقدة، وتتحدث بعفوية مع الناطقين دون جهد كبير من الطرفين، وتكتب نصًا واضحًا تدافع فيه عن موقف.",
+  blocks: [
+    { type: "h", text: "خريطة subjuntivo في B2" },
+    {
+      type: "table",
+      headers: ["الاستعمال", "مثال"],
+      rows: [
+        ["رغبة وتأثير", "Te pido que me escuches."],
+        ["مشاعر", "Me molesta que llegues tarde."],
+        ["تقييم", "Es lógico que estés nervioso."],
+        ["شك ونفي", "No creo que haya llegado."],
+        ["موصوف مجهول", "Busco un piso que tenga terraza."],
+        ["زمن مستقبل", "Cuando llegues, llámame."],
+        ["تنازل افتراضي", "Aunque llueva, saldremos."],
+        ["شرط مستبعد", "Si tuviera tiempo, iría."],
+        ["كأنّ", "Habla como si fuera el jefe."],
+      ],
+    },
+    {
+      type: "callout",
+      tone: "rule",
+      title: "توافق الأزمنة",
+      text: "رئيسي في الحاضر أو المستقبل ← presente de subjuntivo. رئيسي في الماضي أو الشرطي ← imperfecto de subjuntivo: Quiero que vengas / Quería que vinieras / Me gustaría que vinieras.",
+    },
+    { type: "h", text: "الشرط في ثلاث درجات" },
+    {
+      type: "examples",
+      items: [
+        { es: "Si tengo dinero, viajaré.", ar: "ممكن." },
+        { es: "Si tuviera dinero, viajaría.", ar: "مستبعد أو مخالف للحاضر." },
+        { es: "Si hubiera tenido dinero, habría viajado.", ar: "مستحيل: الماضي لم يحدث." },
+      ],
+    },
+    { type: "h", text: "المبني للمجهول وأدوات الربط" },
+    {
+      type: "list",
+      items: [
+        "ser + participio: La ley fue aprobada en 2020.",
+        "se + فعل يتفق: Se venden pisos. / se impersonal: Se vive bien.",
+        "سبب: ya que, puesto que, dado que؛ نتيجة: por lo tanto, por consiguiente.",
+        "تعارض: sin embargo, no obstante؛ تصحيح: no… sino…",
+        "نقل الكلام: Me preguntó si tenía hambre. Me dijo que cerrara la puerta.",
+      ],
+    },
+    {
+      type: "quiz",
+      title: "اختبار B2",
+      intro: "صرّف الفعل أو أكمل الجملة.",
+      items: [
+        { q: "Me alegro de que (venir, tú).", a: "vengas / hayas venido" },
+        { q: "Quería que me (ayudar, tú).", a: "ayudaras" },
+        { q: "Si (saber, yo) la respuesta, te la diría.", a: "supiera" },
+        { q: "Si me (llamar, tú), habría ido.", a: "hubieras llamado" },
+        { q: "Busco a alguien que (hablar) chino.", a: "hable" },
+        { q: "Cuando (terminar, yo), te aviso.", a: "termine" },
+        { q: "Es evidente que (estar, él) cansado.", a: "está" },
+        { q: "Se (vender) coches usados.", a: "venden" },
+        { q: "El puente fue (construir) en 1990.", a: "construido" },
+        { q: "No es rojo, ___ naranja.", a: "sino" },
+        { q: "«¿Dónde vives?» → Me preguntó…", a: "dónde vivía." },
+        { q: "Habla como si lo (saber) todo.", a: "supiera" },
+      ],
+    },
+    {
+      type: "callout",
+      tone: "tip",
+      title: "اختبار شفهي",
+      text: "تحدّث ثلاث دقائق في قضية جدلية (العمل عن بعد، السياحة، البيئة): قدّم رأيك، وحجتين بأدوات ربط، واعترف بحجة مضادة (Es cierto que… no obstante…)، واختم بجملة شرطية من النوع الثاني.",
+    },
+    {
+      type: "checks",
+      items: [
+        { id: "b2c1", text: "subjuntivo بعد المشاعر والتقييم دون تردّد" },
+        { id: "b2c2", text: "hablara / tuviera / fuera من indefinido" },
+        { id: "b2c3", text: "الشروط الثلاثة دون مستقبل بعد si" },
+        { id: "b2c4", text: "Busco un piso que tenga… و Cuando llegues…" },
+        { id: "b2c5", text: "قرأت خبرًا ولخّصته بـ se y ser + participio" },
+        { id: "b2c6", text: "مقال رأي من 200 كلمة بخمس أدوات ربط" },
+      ],
+    },
+  ],
+};
+
+export const reviewC1: Section = {
+  id: "c1",
+  nav: "C1",
+  kicker: "Dominio operativo eficaz",
+  title: "C1 — عبّر بدقة ومرونة",
+  lede: "تفهم نصوصًا طويلة وصعبة وتلتقط المعاني الضمنية، وتعبّر بطلاقة دون أن تبحث عن الكلمات، وتختار المستوى المناسب للمقام.",
+  blocks: [
+    { type: "h", text: "ما الذي يميّز C1" },
+    {
+      type: "list",
+      items: [
+        "المستوى المناسب: Le ruego que… في الرسالة، و ¿Me echas una mano? مع الأصدقاء.",
+        "الأفعال المساعدة: llevo dos años viviendo، he dejado de، acabó montando.",
+        "أفعال التحوّل: ponerse / volverse / hacerse / quedarse / convertirse en.",
+        "التعابير والمتلازمات: tomar una decisión، meter la pata، ir al grano.",
+        "أدوات متقدمة: por mucho que، si bien، de ahí que، a fin de que، cuyo.",
+        "النص المكتوب ببنية: مقدمة، حجج، حجة مضادة، خاتمة.",
+      ],
+    },
+    {
+      type: "table",
+      caption: "أدوات C1 وصيغها",
+      headers: ["الأداة", "الصيغة"],
+      rows: [
+        ["por mucho que / por más que", "subjuntivo (أو indicativo لواقع)"],
+        ["si bien", "indicativo"],
+        ["de ahí que", "subjuntivo"],
+        ["no porque… sino porque…", "subjuntivo… indicativo"],
+        ["a fin de que / no sea que", "subjuntivo"],
+        ["de modo que", "indicativo (نتيجة) / subjuntivo (غاية)"],
+      ],
+    },
+    {
+      type: "quiz",
+      title: "اختبار C1",
+      items: [
+        { q: "Rellena: Se ___ nervioso al ver al público.", a: "puso" },
+        { q: "Rellena: Con los años se ha ___ más tolerante.", a: "vuelto" },
+        { q: "Rellena: ___ tres meses buscando piso.", a: "Llevo" },
+        { q: "Formal: Te mando el contrato.", a: "Le remito el contrato." },
+        { q: "Por mucho que (insistir, tú), no cambiaré.", a: "insistas" },
+        {
+          q: "Llovió mucho; de ahí que (suspender, ellos) el partido.",
+          a: "suspendieran / hayan suspendido",
+        },
+        { q: "Si bien (ser) caro, merece la pena.", a: "es" },
+        { q: "El escritor ___ novelas he leído. (cuyo / cuyas)", a: "cuyas" },
+        { q: "Significado: ser pan comido", a: "ser muy fácil" },
+        { q: "Significado: tomar el pelo", a: "burlarse de alguien, engañarlo en broma" },
+        { q: "Colocación: ___ una decisión", a: "tomar" },
+        { q: "Puntuación: Estimado señor Ruiz", a: "Estimado señor Ruiz:" },
+      ],
+    },
+    {
+      type: "callout",
+      tone: "tip",
+      title: "اختبار كتابي",
+      text: "اكتب رسالة رسمية من 200 كلمة تطلب فيها منحة دراسية (التحية، الغرض، العرض، الطلب، الختام)، ثم مقالًا من 250 كلمة: «¿Debería ser gratuito el transporte público?». استعمل التسمية بالمصدر مرتين على الأقل.",
+    },
+    {
+      type: "checks",
+      items: [
+        { id: "c1c1", text: "أنتقل بين الرسمي والعامي دون خلط" },
+        { id: "c1c2", text: "llevar + gerundio و dejar de و volver a تخرج تلقائيًا" },
+        { id: "c1c3", text: "أعرف الفرق بين ponerse و volverse و hacerse" },
+        { id: "c1c4", text: "عشرة تعابير اصطلاحية أستعملها في مكانها" },
+        { id: "c1c5", text: "de ahí que و por mucho que في جمل خاصة بي" },
+        { id: "c1c6", text: "كتبت رسالة رسمية ومقالًا وصحّحت الترقيم" },
+      ],
+    },
+  ],
+};
+
+export const reviewC2: Section = {
+  id: "c2",
+  nav: "C2",
+  kicker: "Maestría",
+  title: "C2 — أتقِن اللغة بفروقها الدقيقة",
+  lede: "تفهم بسهولة كل ما تسمع وتقرأ تقريبًا، وتلخّص من مصادر مختلفة، وتعبّر بعفوية ودقة كبيرة تميّز بها بين ظلال المعنى حتى في المواقف المعقدة.",
+  blocks: [
+    { type: "h", text: "ما الذي يميّز C2" },
+    {
+      type: "list",
+      items: [
+        "تقرأ الأدب وتسمّي أساليبه: metáfora، hipérbole، hipérbaton.",
+        "تفهم المتحدثين من الأرجنتين والمكسيك والأندلس: vos tenés، seseo، ustedes.",
+        "تفهم الأمثال، حتى المبتورة منها، وتستعمل واحدًا في مكانه.",
+        "تكتب بلا dequeísmo ولا laísmo، وتميّز porque / porqué / por qué.",
+        "تختار الفعل الدقيق: cometer، redactar، padecer، desempeñar.",
+      ],
+    },
+    {
+      type: "quiz",
+      title: "اختبار C2",
+      items: [
+        { q: "Figura: «Sus palabras eran puñales».", a: "metáfora" },
+        { q: "Figura: «Érase un hombre a una nariz pegado».", a: "hipérbole" },
+        { q: "Figura: «un silencio atronador».", a: "oxímoron" },
+        { q: "España: ¿Ustedes quieren jugo? (entre amigos)", a: "¿Vosotros queréis zumo?" },
+        { q: "Vos (tener) razón.", a: "tenés" },
+        { q: "No es oro…", a: "…todo lo que reluce." },
+        { q: "Del dicho al hecho…", a: "…hay mucho trecho." },
+        { q: "Corrige: Pienso de que es tarde.", a: "Pienso que es tarde." },
+        { q: "Corrige: Estoy seguro que vendrá.", a: "Estoy seguro de que vendrá." },
+        { q: "Rellena: No sé ___ se fue. (porque / por qué)", a: "por qué" },
+        { q: "Rellena: No lo hizo él, ___ su socio. (sino / si no)", a: "sino" },
+        { q: "Precisa: hacer un crimen", a: "cometer un crimen" },
+      ],
+    },
+    {
+      type: "callout",
+      tone: "tip",
+      title: "اختبار C2",
+      text: "اقرأ مقالًا صحفيًّا وقصيدة قصيرة، ثم اكتب تعليقًا (comentario de texto) من 300 كلمة: الموضوع، والبنية، والأساليب مع أثرها، ورأيك. ثم استمع إلى مقابلة مع متحدث أرجنتيني أو مكسيكي ولخّصها بإسبانية إسبانيا.",
+    },
+    {
+      type: "checks",
+      items: [
+        { id: "c2c1", text: "أسمّي عشرة أساليب بلاغية وأشرح أثرها" },
+        { id: "c2c2", text: "أفهم vos و ustedes والسيسيو دون مجهود" },
+        { id: "c2c3", text: "عشرون مثلًا أعرف معناها ومقابلها العربي" },
+        { id: "c2c4", text: "لا dequeísmo ولا queísmo في كتابتي" },
+        { id: "c2c5", text: "porque / porqué / por qué / por que دون خطأ" },
+        { id: "c2c6", text: "كتبت تعليقًا أدبيًّا على نص من لوركا أو ماتشادو" },
+      ],
+    },
+  ],
+};

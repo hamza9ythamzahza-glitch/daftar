@@ -46,7 +46,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </button>
         <Link to="/" className="min-w-0 flex-1 px-1">
           <span className="block font-latin text-lg leading-none font-semibold">Daftar</span>
-          <span className="block truncate text-xs text-on-ink/70">دفتر الإسبانية من A1 إلى B1</span>
+          <span className="block truncate text-xs text-on-ink/70">دفتر الإسبانية من A1 إلى C2</span>
         </Link>
         <button
           type="button"
@@ -93,7 +93,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </span>
             <span className="block font-latin text-4xl leading-none font-semibold">Daftar</span>
             <span className="mt-2 block text-sm text-on-ink/70">
-              دفتر الإسبانية من الصفر إلى B1
+              دفتر الإسبانية من الصفر إلى C2
             </span>
           </Link>
           <div className="px-5 pb-3">

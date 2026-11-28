@@ -1,6 +1,8 @@
 import type { Block, Example, QuizItem } from "../notes";
 
-export type Level = "A1" | "A2" | "B1";
+export type Level = "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+
+export const LEVELS: Level[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
 /** [Spanish, Arabic meaning, optional note]. Pronunciation is derived from the spelling. */
 export type VocabRow = [es: string, ar: string, note?: string, pron?: string];

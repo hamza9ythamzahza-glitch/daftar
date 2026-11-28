@@ -529,7 +529,9 @@ export function VerbExplorer() {
     <section className="overflow-hidden rounded-2xl border-2 border-terra/30 bg-sheet shadow-sm">
       <div className="border-b border-line bg-terra-soft/60 px-4 py-3">
         <h3 className="font-display text-xl font-bold">مستكشف التصريف</h3>
-        <p className="text-sm text-muted">{VERBS.length} فعلًا × 7 أزمنة، مع الأمر واسم المفعول.</p>
+        <p className="text-sm text-muted">
+          {VERBS.length} فعلًا × {TENSES.length} زمنًا، مع الأمر واسم المفعول.
+        </p>
       </div>
       <div className="flex flex-col gap-3 px-4 py-4">
         <div className="flex flex-wrap gap-1.5" role="listbox" aria-label="اختر الفعل">

@@ -252,7 +252,7 @@ export const readings: Section = {
   nav: "قراءة",
   kicker: "Lecturas",
   title: "نصوص قصيرة مع الترجمة",
-  lede: "ستة نصوص من A1 إلى B1، كل نص مع ترجمته وأسئلة فهم. اقرأ بصوت عالٍ أولًا، ثم أخفِ العربية وأعد القراءة.",
+  lede: "اثنا عشر نصًّا من A1 إلى C2، كل نص مع ترجمته وأسئلة فهم. اقرأ بصوت عالٍ أولًا، ثم أخفِ العربية وأعد القراءة.",
   blocks: [
     {
       type: "reading",
@@ -297,6 +297,48 @@ export const readings: Section = {
       ar: "منذ بضع سنوات تسمح شركات كثيرة بالعمل من البيت. من جهة، يوفّر العمل عن بعد الوقت والمال: لا حاجة لأخذ السيارة ولا للأكل في الخارج. ومن جهة أخرى، يشعر بعض الناس بالوحدة ويصعب عليهم الفصل بين العمل والحياة الشخصية. في رأيي، الأمثل هو نموذج مختلط. لا أظن أن المكتب سيختفي، لكنني آمل أن تكون الشركات أكثر مرونة في المستقبل.",
     },
     {
+      type: "reading",
+      level: "B2",
+      title: "Si pudiera volver atrás",
+      es: "Cuando terminé la carrera, me ofrecieron un puesto en Barcelona, pero lo rechacé porque no quería alejarme de mi familia. Hoy, diez años después, a veces me pregunto qué habría pasado si hubiera aceptado. Es probable que ahora ganara más y que hablara catalán; sin embargo, no habría montado la pequeña librería que tengo en Tetuán. Mis amigos me dicen que no le dé más vueltas, que agua pasada no mueve molino. Tienen razón: aunque a veces dude, estoy orgulloso de lo que he construido. Eso sí, si mi hija me pidiera consejo, le diría que no tuviera miedo de irse.",
+      ar: "عندما أنهيت دراستي الجامعية، عرضوا عليّ منصبًا في برشلونة، لكنني رفضته لأنني لم أكن أريد الابتعاد عن عائلتي. اليوم، بعد عشر سنوات، أتساءل أحيانًا عمّا كان سيحدث لو قبلت. من المحتمل أنني كنت سأكسب أكثر الآن وأتكلم الكتالانية؛ ومع ذلك، ما كنت لأؤسس المكتبة الصغيرة التي أملكها في تطوان. يقول لي أصدقائي ألّا أفكر في الأمر أكثر، فما فات مات. معهم حق: مع أنني أتردد أحيانًا، فإنني فخور بما بنيته. لكن لو طلبت ابنتي نصيحتي، لقلت لها ألّا تخاف من الرحيل.",
+    },
+    {
+      type: "reading",
+      level: "B2",
+      title: "El turismo masivo",
+      es: "En los últimos años, ciudades como Barcelona, Venecia o Marrakech han recibido millones de visitantes. Por un lado, el turismo genera empleo y riqueza; por otro, ha provocado que los alquileres se disparen y que muchos vecinos tengan que abandonar el centro. Se han propuesto varias medidas: limitar los pisos turísticos, cobrar una tasa a los visitantes o promocionar destinos menos conocidos. No se trata de prohibir el turismo, sino de gestionarlo mejor. Dado que la economía de muchas regiones depende de él, es fundamental que las autoridades encuentren un equilibrio antes de que sea demasiado tarde.",
+      ar: "في السنوات الأخيرة استقبلت مدن مثل برشلونة والبندقية ومراكش ملايين الزوار. فمن جهة، تخلق السياحة فرص عمل وثروة؛ ومن جهة أخرى، تسببت في ارتفاع الإيجارات بشكل حادّ واضطرار كثير من السكان إلى مغادرة وسط المدينة. وقد اقتُرحت عدة إجراءات: تقييد الشقق السياحية، وفرض رسم على الزوار، أو الترويج لوجهات أقل شهرة. ليست المسألة منع السياحة، بل تدبيرها على نحو أفضل. ونظرًا لأن اقتصاد مناطق كثيرة يعتمد عليها، فمن الضروري جدًّا أن تجد السلطات توازنًا قبل فوات الأوان.",
+    },
+    {
+      type: "reading",
+      level: "C1",
+      title: "Carta de reclamación",
+      es: "Estimados señores: Me dirijo a ustedes con el fin de presentar una reclamación en relación con el vuelo IB3412, previsto para el pasado 14 de marzo. El vuelo sufrió un retraso de seis horas sin que se nos facilitara información alguna, de ahí que perdiera una reunión de trabajo de suma importancia. Si bien entiendo que pueden surgir imprevistos, considero inaceptable la falta de atención a los pasajeros. Por todo lo expuesto, solicito la compensación que establece la normativa europea. Adjunto les remito la tarjeta de embarque y el justificante de la reunión. Quedo a la espera de su respuesta. Atentamente, Nadia Benali.",
+      ar: "السادة الأفاضل: أتوجه إليكم بغرض تقديم شكوى بخصوص الرحلة IB3412 المقررة يوم 14 مارس الماضي. تأخرت الرحلة ست ساعات دون أن تُقدَّم لنا أي معلومة، ومن ثَمّ فاتني اجتماع عمل بالغ الأهمية. وإن كنت أتفهّم أن طوارئ قد تحدث، فإنني أعتبر قلة الاهتمام بالمسافرين أمرًا غير مقبول. وبناءً على كل ما سبق، ألتمس التعويض الذي ينصّ عليه التشريع الأوروبي. أرسل إليكم مرفقًا بطاقة الصعود وما يثبت الاجتماع. في انتظار ردّكم. وتفضلوا بقبول فائق الاحترام، نادية بنعلي.",
+    },
+    {
+      type: "reading",
+      level: "C1",
+      title: "Echar raíces",
+      es: "Llevo ya doce años viviendo en Granada y, por más que lo intento, no consigo recordar cuándo dejé de sentirme extranjero. Al principio me ponía nervioso cada vez que tenía que hablar por teléfono; metía la pata a menudo y la gente, en vez de tomarme el pelo, me echaba una mano. Poco a poco fui haciéndome con el acento, con los horarios imposibles y con la costumbre de quedar «a tomar algo» sin hora de vuelta. Hoy mis hijos hablan andaluz en la calle y dariya en casa, de modo que, sin proponérnoslo, nos hemos convertido en una familia de dos orillas.",
+      ar: "أعيش في غرناطة منذ اثنتي عشرة سنة، ومهما حاولت لا أستطيع أن أتذكر متى توقفت عن الشعور بأنني أجنبي. في البداية كنت أتوتر كلما اضطررت إلى الكلام بالهاتف؛ وكنت أقع في زلّات كثيرًا، والناس بدل أن يسخروا مني كانوا يمدّون لي يد العون. شيئًا فشيئًا تمكّنت من اللهجة، ومن المواعيد المستحيلة، ومن عادة الالتقاء «لتناول شيء ما» دون موعد للعودة. اليوم يتكلم أبنائي الأندلسية في الشارع والدارجة في البيت، وهكذا صرنا، دون أن نقصد، عائلة ذات ضفتين.",
+    },
+    {
+      type: "reading",
+      level: "C2",
+      title: "La ciudad que no duerme",
+      es: "Madrid no duerme: dormita. A las tres de la madrugada, cuando la Gran Vía parece por fin rendirse, un camión de la basura bosteza en una esquina y las farolas, cansadas de vigilar, parpadean sobre los últimos noctámbulos. Es una ciudad de mil caras y ninguna máscara, generosa y desordenada, que lo mismo te abraza que te ignora. Quien llega a ella buscando silencio se equivoca de puerta; quien busca compañía, en cambio, la encuentra en cualquier barra. Dicen que de Madrid al cielo, y algo de razón llevan: desde algún ático de Lavapiés, al amanecer, uno casi llega a creérselo.",
+      ar: "مدريد لا تنام: إنها تغفو. في الثالثة فجرًا، حين يبدو أن شارع غران بيا استسلم أخيرًا، تتثاءب شاحنة القمامة في زاوية، وترمش أعمدة الإنارة، وقد تعبت من الحراسة، فوق آخر الساهرين. إنها مدينة ذات ألف وجه وبلا قناع واحد، كريمة وفوضوية، قد تحتضنك وقد تتجاهلك. من يأتيها باحثًا عن الصمت فقد أخطأ الباب؛ أما من يبحث عن الرفقة فيجدها عند أي كونتوار. يقولون «من مدريد إلى السماء»، ولهم بعض الحق: من سطح ما في لابابييس، عند الفجر، يكاد المرء يصدّق ذلك.",
+    },
+    {
+      type: "reading",
+      level: "C2",
+      title: "Un idioma, muchas voces",
+      es: "Cerca de quinientos millones de personas tienen el español como lengua materna, pero ninguna de ellas lo habla igual. El madrileño distingue entre «casa» y «caza»; el sevillano, a menudo, no; el porteño dice «vos tenés» y pronuncia la «ll» con un sonido que recuerda a la «ch» francesa; el mexicano se sube al camión sin que nadie se escandalice, y el canario coge la guagua. Lejos de ser un obstáculo, esta diversidad es la mejor prueba de la vitalidad del idioma. Ahora bien, conviene no confundir variedad con descuido: la norma culta de cada región es tan rigurosa como cualquier otra, y precisamente por eso se entienden entre sí.",
+      ar: "نحو خمسمئة مليون شخص لغتهم الأم هي الإسبانية، لكن لا أحد منهم يتكلمها بالطريقة نفسها. المدريدي يميّز بين casa و caza، أما الإشبيلي فغالبًا لا يميّز؛ وابن بوينس آيرس يقول vos tenés وينطق ll بصوت يذكّر بحرف ch الفرنسي (الشين)؛ والمكسيكي «يركب الشاحنة» (camión = حافلة عندهم) دون أن يستغرب أحد، والكناري يركب guagua. هذا التنوع، بعيدًا عن أن يكون عائقًا، هو أفضل دليل على حيوية اللغة. غير أنه ينبغي عدم الخلط بين التنوع والإهمال: فالمعيار الفصيح في كل منطقة صارم كغيره تمامًا، ولهذا بالذات يتفاهم الجميع فيما بينهم.",
+    },
+    {
       type: "quiz",
       title: "أسئلة الفهم",
       intro: "أجب بالإسبانية بجملة كاملة.",
@@ -315,6 +357,39 @@ export const readings: Section = {
           q: "En el último texto, ¿por qué «vaya» está en subjuntivo?",
           a: "Porque va después de «no creo que».",
           hint: "الرأي المنفي يتبعه subjuntivo.",
+        },
+        {
+          q: "¿Por qué rechazó el autor el puesto en Barcelona?",
+          a: "Porque no quería alejarse de su familia.",
+        },
+        {
+          q: "En «qué habría pasado si hubiera aceptado», ¿qué tipo de condicional es?",
+          a: "Una condicional irreal del pasado (tipo 3).",
+        },
+        {
+          q: "Según el texto sobre el turismo, ¿qué medidas se han propuesto?",
+          a: "Limitar los pisos turísticos, cobrar una tasa y promocionar destinos menos conocidos.",
+        },
+        {
+          q: "¿Qué solicita Nadia Benali en su carta?",
+          a: "La compensación que establece la normativa europea.",
+        },
+        {
+          q: "En la carta, ¿por qué va en subjuntivo «perdiera»?",
+          a: "Porque va después de «de ahí que».",
+          hint: "de ahí que + subjuntivo دائمًا.",
+        },
+        {
+          q: "En «Echar raíces», ¿qué expresión significa «ayudar»?",
+          a: "Echar una mano.",
+        },
+        {
+          q: "En «La ciudad que no duerme», cita una personificación.",
+          a: "«Un camión de la basura bosteza» o «las farolas, cansadas de vigilar, parpadean».",
+        },
+        {
+          q: "¿Qué rasgo de pronunciación distingue al porteño según el último texto?",
+          a: "Pronuncia la «ll» con un sonido parecido a la «ch» francesa (y usa el voseo).",
         },
       ],
     },

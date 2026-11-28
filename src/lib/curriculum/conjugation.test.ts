@@ -59,6 +59,28 @@ test("key irregular forms", () => {
   assert.equal(verbById("hablar")?.imperative[4], "no hables");
 });
 
+test("derived tenses: -ra subjunctive and compound forms", () => {
+  assert.deepEqual(verbById("hablar")?.forms.subjImperfecto, [
+    "hablara",
+    "hablaras",
+    "hablara",
+    "habláramos",
+    "hablarais",
+    "hablaran",
+  ]);
+  assert.equal(form("tener", "subjImperfecto", 0), "tuviera");
+  assert.equal(form("ser", "subjImperfecto", 3), "fuéramos");
+  assert.equal(form("ir", "subjImperfecto", 3), "fuéramos");
+  assert.equal(form("decir", "subjImperfecto", 5), "dijeran");
+  assert.equal(form("dormir", "subjImperfecto", 0), "durmiera");
+  assert.equal(form("leer", "subjImperfecto", 3), "leyéramos");
+  assert.equal(form("comer", "pluscuamperfecto", 0), "había comido");
+  assert.equal(form("hacer", "futuroPerfecto", 2), "habrá hecho");
+  assert.equal(form("volver", "condicionalPerfecto", 0), "habría vuelto");
+  assert.equal(form("ver", "subjPerfecto", 1), "hayas visto");
+  assert.equal(form("escribir", "subjPluscuamperfecto", 3), "hubiéramos escrito");
+});
+
 test("arabic pronunciation follows Castilian spelling rules", () => {
   assert.equal(arabicPron("hola"), "أولا");
   assert.equal(arabicPron("gracias"), "غراثياس");

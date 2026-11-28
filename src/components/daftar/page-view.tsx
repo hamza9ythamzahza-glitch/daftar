@@ -3,6 +3,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Target, X } from "lucide-react";
 import {
   groupOf,
+  LEVELS,
   neighbours,
   unitAnchors,
   unitStats,
@@ -12,6 +13,8 @@ import {
 import { BlockView, Mixed, Quiz, VocabTable } from "./blocks";
 import { levelTone } from "./tone";
 import { useDaftar } from "./store";
+
+const LEVEL_NAMES: string[] = LEVELS;
 
 export function PageView({ page }: { page: Page }) {
   const visit = useDaftar((s) => s.visit);
@@ -62,7 +65,7 @@ function Hero({
       />
       <div className="flex flex-wrap items-center gap-2">
         <span className={`rounded-full px-3 py-1 text-xs font-bold ${levelTone(badge)}`}>
-          {["A1", "A2", "B1"].includes(badge) ? `المستوى ${badge}` : badge}
+          {LEVEL_NAMES.includes(badge) ? `المستوى ${badge}` : badge}
         </span>
         <span dir="auto" className="font-latin text-sm font-semibold tracking-wide text-terra">
           {kicker}
@@ -287,7 +290,11 @@ function GuideView({ page }: { page: Extract<Page, { kind: "guide" }> }) {
   return (
     <>
       <Hero
-        badge={["a1", "a2", "b1"].includes(s.id) ? s.nav : (group?.label ?? s.nav)}
+        badge={
+          LEVEL_NAMES.includes(s.nav) && s.id === s.nav.toLowerCase()
+            ? s.nav
+            : (group?.label ?? s.nav)
+        }
         kicker={s.kicker}
         title={page.title}
         es={page.es}

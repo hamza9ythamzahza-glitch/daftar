@@ -21,7 +21,30 @@ export const PERSONS_AR = [
 ];
 
 export type TenseKey =
-  "presente" | "indefinido" | "imperfecto" | "perfecto" | "futuro" | "condicional" | "subjuntivo";
+  | "presente"
+  | "indefinido"
+  | "imperfecto"
+  | "perfecto"
+  | "pluscuamperfecto"
+  | "futuro"
+  | "futuroPerfecto"
+  | "condicional"
+  | "condicionalPerfecto"
+  | "subjuntivo"
+  | "subjPerfecto"
+  | "subjImperfecto"
+  | "subjPluscuamperfecto";
+
+/** Tenses derived from other forms (compound tenses and the -ra subjunctive). */
+type DerivedKey =
+  | "pluscuamperfecto"
+  | "futuroPerfecto"
+  | "condicionalPerfecto"
+  | "subjPerfecto"
+  | "subjImperfecto"
+  | "subjPluscuamperfecto";
+
+type BaseKey = Exclude<TenseKey, DerivedKey>;
 
 export const TENSES: { key: TenseKey; es: string; ar: string; use: string }[] = [
   {
@@ -49,10 +72,22 @@ export const TENSES: { key: TenseKey; es: string; ar: string; use: string }[] = 
     use: "ما حدث في فترة لم تنته بعد أو تجربة: «هذا الأسبوع عملت كثيرًا».",
   },
   {
+    key: "pluscuamperfecto",
+    es: "Pluscuamperfecto",
+    ar: "الماضي الأسبق",
+    use: "حدث وقع قبل حدث آخر في الماضي: «كان القطار قد غادر».",
+  },
+  {
     key: "futuro",
     es: "Futuro simple",
     ar: "المستقبل",
     use: "ما سيحدث أو الاحتمال: «سأسافر غدًا».",
+  },
+  {
+    key: "futuroPerfecto",
+    es: "Futuro perfecto",
+    ar: "المستقبل التام",
+    use: "ما سيكون قد تمّ قبل لحظة في المستقبل، أو احتمال في الماضي القريب: «سأكون قد أنهيت».",
   },
   {
     key: "condicional",
@@ -61,10 +96,34 @@ export const TENSES: { key: TenseKey; es: string; ar: string; use: string }[] = 
     use: "التمني والطلب المهذب والنصيحة: «كنت سأشتري… / هل يمكنك…؟».",
   },
   {
+    key: "condicionalPerfecto",
+    es: "Condicional compuesto",
+    ar: "الشرطي التام",
+    use: "نتيجة شرط مستحيل في الماضي: «لو درست لكنت نجحت».",
+  },
+  {
     key: "subjuntivo",
     es: "Presente de subjuntivo",
     ar: "المضارع الافتراضي",
     use: "بعد الرغبة والشك والطلب: «أريد أن تأتي».",
+  },
+  {
+    key: "subjPerfecto",
+    es: "Pretérito perfecto de subjuntivo",
+    ar: "الماضي القريب الافتراضي",
+    use: "حدث سابق بعد فعل رئيسي في الحاضر: «يسعدني أنك جئت».",
+  },
+  {
+    key: "subjImperfecto",
+    es: "Pretérito imperfecto de subjuntivo",
+    ar: "الماضي الافتراضي",
+    use: "بعد فعل رئيسي في الماضي أو الشرطي، ومع si و como si: «لو كان عندي وقت».",
+  },
+  {
+    key: "subjPluscuamperfecto",
+    es: "Pluscuamperfecto de subjuntivo",
+    ar: "الماضي الأسبق الافتراضي",
+    use: "شرط مستحيل في الماضي وندم: «لو كنت أعلم… / ليتني درست».",
   },
 ];
 
@@ -80,7 +139,7 @@ export type Verb = {
   imperative: [string, string, string, string, string];
 };
 
-type Partial6 = Partial<Record<TenseKey, string[]>>;
+type Partial6 = Partial<Record<BaseKey, string[]>>;
 
 type Spec = {
   inf: string;
@@ -94,6 +153,32 @@ type Spec = {
 };
 
 const HABER = ["he", "has", "ha", "hemos", "habéis", "han"];
+const HABIA = ["había", "habías", "había", "habíamos", "habíais", "habían"];
+const HABRE = ["habré", "habrás", "habrá", "habremos", "habréis", "habrán"];
+const HABRIA = ["habría", "habrías", "habría", "habríamos", "habríais", "habrían"];
+const HAYA = ["haya", "hayas", "haya", "hayamos", "hayáis", "hayan"];
+const HUBIERA = ["hubiera", "hubieras", "hubiera", "hubiéramos", "hubierais", "hubieran"];
+
+const ACCENT: Record<string, string> = { a: "á", e: "é", i: "í", o: "ó", u: "ú" };
+
+/** Imperfect subjunctive (-ra) from the ellos form of the preterite: hablaron → hablara. */
+function imperfectSubjunctive(ellosPreterite: string) {
+  const stem = ellosPreterite.slice(0, -3);
+  const last = stem.slice(-1);
+  const stressed = stem.slice(0, -1) + (ACCENT[last] ?? last);
+  return [`${stem}ra`, `${stem}ras`, `${stem}ra`, `${stressed}ramos`, `${stem}rais`, `${stem}ran`];
+}
+
+function derived(indefinido: string[], participle: string): Record<DerivedKey, string[]> {
+  return {
+    pluscuamperfecto: HABIA.map((h) => `${h} ${participle}`),
+    futuroPerfecto: HABRE.map((h) => `${h} ${participle}`),
+    condicionalPerfecto: HABRIA.map((h) => `${h} ${participle}`),
+    subjPerfecto: HAYA.map((h) => `${h} ${participle}`),
+    subjImperfecto: imperfectSubjunctive(indefinido[5]),
+    subjPluscuamperfecto: HUBIERA.map((h) => `${h} ${participle}`),
+  };
+}
 
 function regular(inf: string, futureStem: string, participle: string) {
   const stem = inf.slice(0, -2);
@@ -102,7 +187,7 @@ function regular(inf: string, futureStem: string, participle: string) {
   const ir = end === "ir";
   const fut = ["é", "ás", "á", "emos", "éis", "án"].map((e) => futureStem + e);
   const cond = ["ía", "ías", "ía", "íamos", "íais", "ían"].map((e) => futureStem + e);
-  return {
+  const base = {
     presente: (ar
       ? ["o", "as", "a", "amos", "áis", "an"]
       : ir
@@ -124,7 +209,8 @@ function regular(inf: string, futureStem: string, participle: string) {
       ? ["e", "es", "e", "emos", "éis", "en"]
       : ["a", "as", "a", "amos", "áis", "an"]
     ).map((e) => stem + e),
-  } satisfies Record<TenseKey, string[]>;
+  } satisfies Record<BaseKey, string[]>;
+  return { ...base, ...derived(base.indefinido, participle) } satisfies Record<TenseKey, string[]>;
 }
 
 function build(spec: Spec): Verb {
@@ -133,7 +219,11 @@ function build(spec: Spec): Verb {
   const participle = spec.participle ?? stem + (end === "ar" ? "ado" : "ido");
   const gerund = spec.gerund ?? stem + (end === "ar" ? "ando" : "iendo");
   const base = regular(spec.inf, spec.futureStem ?? spec.inf, participle);
-  const forms = { ...base, ...spec.forms } as Record<TenseKey, string[]>;
+  const merged = { ...base, ...spec.forms } as Record<TenseKey, string[]>;
+  const forms: Record<TenseKey, string[]> = {
+    ...merged,
+    ...derived(merged.indefinido, participle),
+  };
   if (spec.futureStem && !spec.forms?.condicional) {
     forms.condicional = ["ía", "ías", "ía", "íamos", "íais", "ían"].map((e) => spec.futureStem + e);
   }

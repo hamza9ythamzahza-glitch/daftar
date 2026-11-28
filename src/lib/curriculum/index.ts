@@ -6,11 +6,23 @@ import type { Level, Unit } from "./types";
 import { unitsA1 } from "./units-a1";
 import { unitsA2 } from "./units-a2";
 import { unitsB1 } from "./units-b1";
+import { unitsB2 } from "./units-b2";
+import { unitsC1 } from "./units-c1";
+import { unitsC2 } from "./units-c2";
+import { reviewB2, reviewC1, reviewC2 } from "./reviews-upper";
 
 export type { Level, Unit } from "./types";
+export { LEVELS } from "./types";
 export { arabicPron };
 
-export const units: Unit[] = [...unitsA1, ...unitsA2, ...unitsB1];
+export const units: Unit[] = [
+  ...unitsA1,
+  ...unitsA2,
+  ...unitsB1,
+  ...unitsB2,
+  ...unitsC1,
+  ...unitsC2,
+];
 
 export type Page =
   | { kind: "unit"; id: string; num: number; unit: Unit; title: string; es: string; group: string }
@@ -26,14 +38,16 @@ export type Group = {
 };
 
 const guideById = new Map<string, Section>(
-  [...legacySections, tasrif, phrasebook, falseFriends, readings].map((s) => [s.id, s]),
+  [...legacySections, reviewB2, reviewC1, reviewC2, tasrif, phrasebook, falseFriends, readings].map(
+    (s) => [s.id, s],
+  ),
 );
 
 export const groups: Group[] = [
   {
     id: "start",
     label: "ابدأ هنا",
-    blurb: "الطريق من الصفر إلى B1، والنطق، وبرنامج يومي.",
+    blurb: "الطريق من الصفر إلى C2، والنطق، وبرنامج يومي.",
     ids: ["tariq", "nutq", "program"],
   },
   {
@@ -58,6 +72,27 @@ export const groups: Group[] = [
     ids: [...unitsB1.map((u) => u.id), "b1"],
   },
   {
+    id: "b2",
+    label: "المستوى B2",
+    blurb: "subjuntivo بكل استعمالاته، الشرط، المبني للمجهول، أدوات الربط، نقل الكلام.",
+    level: "B2",
+    ids: [...unitsB2.map((u) => u.id), "b2"],
+  },
+  {
+    id: "c1",
+    label: "المستوى C1",
+    blurb: "مستويات اللغة، الفروق الدقيقة، التعابير الاصطلاحية، الجمل المركّبة، الكتابة الرسمية.",
+    level: "C1",
+    ids: [...unitsC1.map((u) => u.id), "c1"],
+  },
+  {
+    id: "c2",
+    label: "المستوى C2",
+    blurb: "الأساليب الأدبية، لهجات الإسبانية، الأمثال، الدقة في المفردات والقواعد.",
+    level: "C2",
+    ids: [...unitsC2.map((u) => u.id), "c2"],
+  },
+  {
     id: "ref",
     label: "المراجع",
     blurb: "جداول التصريف، قائمة الأفعال، العبارات الجاهزة، الكلمات الخادعة.",
@@ -79,12 +114,15 @@ export const groups: Group[] = [
 
 /** Short Arabic names and Spanish labels for the guide pages. */
 const GUIDE_NAMES: Record<string, [title: string, es: string]> = {
-  tariq: ["الطريق من الصفر إلى B1", "El camino"],
+  tariq: ["الطريق من الصفر إلى C2", "El camino"],
   nutq: ["دليل النطق", "Pronunciación"],
   program: ["البرنامج اليومي", "Plan diario"],
   a1: ["خلاصة A1 واختباره", "Repaso del nivel A1"],
   a2: ["خلاصة A2 واختباره", "Repaso del nivel A2"],
   b1: ["خلاصة B1 واختباره", "Repaso del nivel B1"],
+  b2: ["خلاصة B2 واختباره", "Repaso del nivel B2"],
+  c1: ["خلاصة C1 واختباره", "Repaso del nivel C1"],
+  c2: ["خلاصة C2 واختباره", "Repaso del nivel C2"],
   tasrif: ["جداول التصريف", "Conjugación"],
   af3al: ["قائمة الأفعال", "Los verbos más usados"],
   ibarat: ["كتيّب العبارات", "Guía de conversación"],
