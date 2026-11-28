@@ -9,7 +9,7 @@ app and the desktop app.
 | # | Item | Status |
 |---|------|--------|
 | 01 | Frontend | Vite/TanStack Start on Vercel; new pages `/account` (sign in / sign up / reset / delete) and `/privacy`. |
-| 02 | Database | Supabase project `daftar` (ref `axywjobzprjaflhuhcrj`, region eu-west-3 Paris, Free plan). Schema in `supabase/migrations/`. Tables: `profiles`, `progress`, `error_reports`, `purchases` (unused yet). |
+| 02 | Database | Supabase project `daftar` (ref `axywjobzprjaflhuhcrj`, region eu-west-3 Paris, Free plan). Schema in `supabase/migrations/`. Tables: `profiles`, `progress`, `error_reports`, `purchases` (unused; kept empty for possible future paid content). |
 | 03 | Login | Supabase Auth, email + password, email confirmation and password reset. Optional. |
 | 04 | Permissions | Row Level Security on every table: users read/write only their own `progress`; read own `profiles`/`purchases`; `error_reports` insert-only; least-privilege grants. No service-role key in any client. |
 | 05 | Secrets | Only `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` (public by design) via env vars (`.env.example`). `.env*` is git-ignored. Server-only keys never go in `VITE_` vars. |
@@ -19,7 +19,7 @@ app and the desktop app.
 | 09 | Logs | `src/lib/cloud/log.ts`: structured JSON console errors; max 5 per session stored in `error_reports` (view in Supabase Table editor). Supabase dashboard → Logs for Auth/API; Vercel → Logs for the site. |
 | 10 | Alerts | `docs/github-workflows/uptime.yml` (copy to `.github/workflows/` to enable — needs a GitHub login with workflow permission): every 30 min, opens/updates a GitHub issue labelled `uptime` on failure and closes it on recovery. Set repo variable `SUPABASE_ANON_KEY` to also check Supabase (this also keeps the Free project from pausing for inactivity). |
 | 11 | Backups | Free plan has **no** downloadable daily backups (Pro: 7 days). Use `scripts/db-export.sh` (pg_dump) manually. The script writes outside the repo (`$HOME/daftar-backups/…` by default, mode 700/600) and refuses a path inside git. `auth-data.sql` contains emails and password hashes — treat it as a secret (never commit, email or share). Upgrade to Pro ($25/month) for automatic daily backups — owner decision. |
-| 12 | Payments | Pending owner decision (one-time purchase: what it unlocks, price, provider). Only the `purchases` table exists: RLS read-own, **no** client insert/update/delete; rows will be written only by a server-side webhook that verifies the provider signature. Everything is free today. Paid content must later be served from the server (not bundled in APK/desktop). |
+| 12 | Payments | Dropped. Daftar is fully free (A1–C2): no payment, paywall, or payment provider. The unused `purchases` table is kept empty with RLS (read-own, **no** client insert/update/delete) for possible future paid content. |
 | 13 | Emails | Account emails only (sign-up confirmation, password reset) via Supabase Auth. Note: Supabase's built-in sender only delivers to the project team's addresses and is heavily rate-limited; real users need custom SMTP (see below). |
 | 14 | Privacy policy | `/privacy` in Arabic + short French. Contact placeholder to fill in `src/components/daftar/privacy.tsx`. |
 
