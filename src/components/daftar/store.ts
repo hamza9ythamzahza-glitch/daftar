@@ -48,6 +48,8 @@ type State = {
     done: Record<string, boolean>;
     doneT: Record<string, number>;
   }) => void;
+  /** Wipe lesson progress on this device (theme / hide-Arabic stay). */
+  clearProgress: () => void;
 };
 
 function readJson(key: string): Record<string, boolean> {
@@ -121,6 +123,17 @@ export const useDaftar = create<State>((set, get) => ({
     save(KEYS.checks, JSON.stringify(checks));
     save(KEYS.done, JSON.stringify(done));
     save(KEYS.times, JSON.stringify({ checks: checksT, done: doneT }));
+  },
+  clearProgress: () => {
+    set({ checks: {}, checksT: {}, done: {}, doneT: {}, last: null });
+    save(KEYS.checks, "{}");
+    save(KEYS.done, "{}");
+    save(KEYS.times, JSON.stringify({ checks: {}, done: {} }));
+    try {
+      localStorage.removeItem(KEYS.last);
+    } catch {
+      /* ignore */
+    }
   },
   setHideAr: (hideAr) => {
     set({ hideAr });

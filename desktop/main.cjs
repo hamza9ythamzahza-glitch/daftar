@@ -69,6 +69,10 @@ function registerAppProtocol() {
       headers: {
         "content-type": MIME[path.extname(file).toLowerCase()] || "application/octet-stream",
         "cache-control": "no-cache",
+        "content-security-policy": "default-src 'self' app://daftar; script-src 'self' 'unsafe-inline' app://daftar; style-src 'self' 'unsafe-inline' app://daftar; font-src 'self' app://daftar data:; img-src 'self' app://daftar data: blob:; connect-src 'self' app://daftar https://axywjobzprjaflhuhcrj.supabase.co wss://axywjobzprjaflhuhcrj.supabase.co; object-src 'none'; base-uri 'self' app://daftar; form-action 'self' app://daftar; frame-ancestors 'none'; worker-src 'none'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "DENY",
       },
     });
   });
@@ -178,8 +182,7 @@ if (!gotLock) {
         isSupabase(u) ||
         u.startsWith("data:") ||
         u.startsWith("blob:") ||
-        u.startsWith("devtools:") ||
-        u.startsWith("chrome-extension:");
+        u.startsWith("devtools:");
       callback({ cancel: !ok });
     });
     session.defaultSession.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));

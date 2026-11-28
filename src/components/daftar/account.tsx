@@ -1,7 +1,9 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { CloudOff, LogOut, RefreshCw, ShieldCheck, Trash2, UserRound } from "lucide-react";
-import { CLOUD_ENABLED, SITE_URL } from "@/lib/cloud/config";
+import { CLOUD_ENABLED } from "@/lib/cloud/config";
+import { emailRedirectUrl } from "@/lib/cloud/redirect";
+import { writeLastUserId } from "@/lib/cloud/ownership";
 import { getSupabase } from "@/lib/cloud/supabase";
 import { startCloud, syncNow, useCloud, type SyncStatus } from "@/lib/cloud/sync";
 import { logError } from "@/lib/cloud/log";
@@ -27,8 +29,7 @@ const STATUS: Record<SyncStatus, string> = {
 
 /** Where email links (confirmation, password reset) send the user back to. */
 function redirectUrl() {
-  const o = window.location.origin;
-  return o.startsWith("http") ? `${o}/account` : `${SITE_URL}/account`;
+  return emailRedirectUrl(window.location.origin);
 }
 
 /** Arabic text for common auth errors (never shows raw server details). */
@@ -78,7 +79,10 @@ export function AccountView() {
       ) : session ? (
         <SignedIn email={session.user.email ?? ""} />
       ) : (
-        <SignedOut />
+        <>
+          <SignedOut />
+          <LocalProgressOffer />
+        </>
       )}
       <p className="text-sm text-muted">
         <ShieldCheck className="me-1 inline size-4" />
@@ -223,15 +227,50 @@ function SignedOut() {
   );
 }
 
+function clearLocalProgress() {
+  useDaftar.getState().clearProgress();
+  writeLastUserId(null);
+}
+
+function LocalProgressOffer() {
+  const ready = useDaftar((s) => s.ready);
+  const done = useDaftar((s) => s.done);
+  const checks = useDaftar((s) => s.checks);
+  const present = ready && (Object.keys(done).length > 0 || Object.keys(checks).length > 0);
+  const [cleared, setCleared] = useState(false);
+  if (!present || cleared) return null;
+  return (
+    <Card>
+      <p className="leading-relaxed text-muted">
+        هذا الجهاز فيه تقدّم محفوظ. عند الدخول بنفس الحساب يُزامَن معه، ولن يُدمَج مع حساب آخر.
+      </p>
+      <button
+        type="button"
+        className={`${secondary} mt-3`}
+        onClick={() => {
+          clearLocalProgress();
+          setCleared(true);
+        }}
+        data-testid="clear-local"
+      >
+        مسح البيانات المحلية
+      </button>
+    </Card>
+  );
+}
+
 function SignedIn({ email }: { email: string }) {
   const status = useCloud((s) => s.status);
   const lastSync = useCloud((s) => s.lastSync);
+  const accountSwitch = useCloud((s) => s.accountSwitch);
+  const setAccountSwitch = useCloud((s) => s.setAccountSwitch);
   const doneCount = useDaftar((s) => Object.keys(s.done).length);
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
-  async function signOut() {
+  async function signOut(clearLocal: boolean) {
+    if (clearLocal) clearLocalProgress();
     await getSupabase()?.auth.signOut();
   }
 
@@ -243,6 +282,7 @@ function SignedIn({ email }: { email: string }) {
     try {
       const { error } = await sb.rpc("delete_my_account");
       if (error) throw error;
+      writeLastUserId(null);
       await sb.auth.signOut({ scope: "local" });
     } catch (e) {
       logError("delete-account", e);
@@ -273,15 +313,37 @@ function SignedIn({ email }: { email: string }) {
             : ""}
           {" · "}الدروس المنجزة: <span className="font-latin">{doneCount}</span>
         </p>
+        {accountSwitch ? (
+          <p role="status" className="mt-3 text-sm text-muted">
+            تم تحميل تقدّم هذا الحساب. تقدّم حساب سابق على هذا الجهاز لم يُدمَج معه.
+            <button
+              type="button"
+              className="ms-2 underline"
+              onClick={() => setAccountSwitch(false)}
+            >
+              حسناً
+            </button>
+          </p>
+        ) : null}
         <div className="mt-4 flex flex-wrap gap-2">
           <button type="button" className={secondary} onClick={() => void syncNow()}>
             <RefreshCw className="size-4" /> زامِن الآن
           </button>
-          <button type="button" className={secondary} onClick={() => void signOut()}>
+          <button type="button" className={secondary} onClick={() => void signOut(false)}>
             <LogOut className="size-4" /> تسجيل الخروج
           </button>
+          <button
+            type="button"
+            className={secondary}
+            onClick={() => void signOut(true)}
+            data-testid="signout-clear"
+          >
+            خروج ومسح البيانات المحلية
+          </button>
         </div>
-        <p className="mt-3 text-sm text-muted">عند الخروج يبقى تقدّمك محفوظًا على هذا الجهاز.</p>
+        <p className="mt-3 text-sm text-muted">
+          عند الخروج يبقى تقدّمك محفوظًا على هذا الجهاز، إلا إذا اخترت مسحه. لن يُدمَج مع حساب آخر.
+        </p>
       </Card>
       <Card>
         <h2 className="flex items-center gap-2 font-display text-xl font-bold text-terra">

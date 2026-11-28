@@ -2,8 +2,9 @@
 # Manual backup of Daftar's Supabase database (checklist 11).
 # The Supabase Free plan has no downloadable daily backups, so run this
 # regularly (e.g. weekly) and keep the files somewhere PRIVATE (your own
-# computer / private drive) — they contain user emails. Never commit them:
-# this repo is public.
+# computer / private drive). auth-data.sql contains user emails AND password
+# hashes (bcrypt) — treat the whole directory as a secret: never commit it
+# (this repo is public), never email it, never upload it to a shared drive.
 #
 # Usage:
 #   DAFTAR_DB_URL='postgresql://postgres.<ref>:<password>@aws-0-eu-west-3.pooler.supabase.com:5432/postgres' \
@@ -30,5 +31,7 @@ pg_dump "$DAFTAR_DB_URL" --data-only --no-owner --no-privileges --schema=public 
   --exclude-table=public._migrations -f "$out/public-data.sql"
 # full schema snapshot, for reference
 pg_dump "$DAFTAR_DB_URL" --schema-only --no-owner --no-privileges --schema=public -f "$out/public-schema.sql"
+chmod 600 "$out"/*.sql
 ls -l "$out"
-echo "Backup written to $out (keep it private)."
+echo "Backup written to $out."
+echo "WARNING: auth-data.sql contains password hashes and emails. Keep this folder private (mode 700/600). Never commit or share it."

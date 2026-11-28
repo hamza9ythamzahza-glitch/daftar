@@ -4,13 +4,17 @@ import { useDaftar } from "@/components/daftar/store";
 import { getSupabase } from "./supabase";
 import { fromEntries, mergeEntries, sameEntries, sanitize, toEntries } from "./merge";
 import { logError } from "./log";
+import { readLastUserId, signInStrategy, writeLastUserId, type SignInMode } from "./ownership";
 
 /**
  * Progress sync (offline-first). Without an account nothing changes: progress
  * lives in localStorage. When signed in:
  *   1. on sign-in / app start / coming back online: pull the account's
- *      progress, merge it with this device's (merge.ts), save locally, and
- *      push the merged copy if the server copy differs;
+ *      progress. Local progress is merged only when it is anonymous or belongs
+ *      to the same user (ownership.ts); a different account loads only its
+ *      server copy, so the previous account's progress is never pushed to it.
+ *      The merged (or server) copy is saved locally and, on a merge, pushed
+ *      if it differs from the server;
  *   2. on every change: the same pull-merge-push, debounced (2 s) and
  *      throttled (at most one request every 5 s) — checklist 08 client side.
  */
@@ -21,7 +25,10 @@ type CloudState = {
   status: SyncStatus;
   lastSync: number | null;
   recovery: boolean;
+  /** True when we just signed in as a different account and skipped a merge. */
+  accountSwitch: boolean;
   setRecovery: (v: boolean) => void;
+  setAccountSwitch: (v: boolean) => void;
 };
 
 export const useCloud = create<CloudState>((set) => ({
@@ -29,7 +36,9 @@ export const useCloud = create<CloudState>((set) => ({
   status: "off",
   lastSync: null,
   recovery: false,
+  accountSwitch: false,
   setRecovery: (recovery) => set({ recovery }),
+  setAccountSwitch: (accountSwitch) => set({ accountSwitch }),
 }));
 
 const DEBOUNCE_MS = 2000;
@@ -39,6 +48,7 @@ let lastRun = 0;
 let running: Promise<void> | null = null;
 let again = false;
 let applying = false;
+let pendingMode: SignInMode | undefined;
 
 function online() {
   return typeof navigator === "undefined" || navigator.onLine !== false;
@@ -55,6 +65,8 @@ async function syncOnce(): Promise<void> {
   useCloud.setState({ status: "syncing" });
   lastRun = Date.now();
   const userId = session.user.id;
+  const mode: SignInMode = pendingMode ?? "merge";
+  pendingMode = undefined;
   try {
     const { data, error } = await sb
       .from("progress")
@@ -66,9 +78,16 @@ async function syncOnce(): Promise<void> {
     const remoteDone = sanitize(data?.done);
 
     useDaftar.getState().hydrate(); // never merge before local progress is loaded
-    const st = useDaftar.getState();
-    const checks = mergeEntries(toEntries(st.checks, st.checksT), remoteChecks);
-    const done = mergeEntries(toEntries(st.done, st.doneT), remoteDone);
+    let checks = remoteChecks;
+    let done = remoteDone;
+    let switched = false;
+    if (mode === "merge") {
+      const st = useDaftar.getState();
+      checks = mergeEntries(toEntries(st.checks, st.checksT), remoteChecks);
+      done = mergeEntries(toEntries(st.done, st.doneT), remoteDone);
+    } else {
+      switched = true;
+    }
 
     const c = fromEntries(checks);
     const d = fromEntries(done);
@@ -84,13 +103,18 @@ async function syncOnce(): Promise<void> {
       applying = false;
     }
 
-    if (!data || !sameEntries(checks, remoteChecks) || !sameEntries(done, remoteDone)) {
+    // Never push a previous account's local progress to a different account.
+    if (
+      mode === "merge" &&
+      (!data || !sameEntries(checks, remoteChecks) || !sameEntries(done, remoteDone))
+    ) {
       const { error: upErr } = await sb
         .from("progress")
         .upsert({ user_id: userId, checks, done }, { onConflict: "user_id" });
       if (upErr) throw upErr;
     }
-    useCloud.setState({ status: "ok", lastSync: Date.now() });
+    writeLastUserId(userId);
+    useCloud.setState({ status: "ok", lastSync: Date.now(), accountSwitch: switched });
   } catch (err) {
     useCloud.setState({ status: online() ? "error" : "offline" });
     logError("sync", err);
@@ -98,7 +122,8 @@ async function syncOnce(): Promise<void> {
 }
 
 /** Run a sync now (coalesces concurrent calls). */
-export function syncNow(): Promise<void> {
+export function syncNow(mode?: SignInMode): Promise<void> {
+  if (mode) pendingMode = mode;
   if (running) {
     again = true;
     return running;
@@ -143,7 +168,8 @@ export function startCloud() {
     }
     if (session && (event === "INITIAL_SESSION" || event === "SIGNED_IN")) {
       // Defer: supabase-js must not be awaited inside this callback.
-      setTimeout(() => void syncNow(), 0);
+      const mode = signInStrategy(readLastUserId(), session.user.id);
+      setTimeout(() => void syncNow(mode), 0);
     }
   });
 
