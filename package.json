@@ -21,7 +21,8 @@
     "format": "prettier --write .",
     "app:build": "DAFTAR_APP=1 VITE_DAFTAR_APP=1 node scripts/with-app-env.mjs vite build && node scripts/app-offline-fonts.mjs && cap sync android",
     "app:icons": "node scripts/app-icons.mjs",
-    "app:apk": "npm run app:build && cd android && ./gradlew --no-daemon assembleRelease"
+    "app:apk": "npm run app:build && cd android && ./gradlew --no-daemon assembleRelease",
+    "desktop:pack": "node scripts/desktop-build.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.4",

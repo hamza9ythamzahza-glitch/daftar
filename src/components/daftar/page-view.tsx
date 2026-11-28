@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Target, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, X } from "lucide-react";
 import {
   groupOf,
   LEVELS,
@@ -160,23 +160,6 @@ function UnitView({ page, unit }: { page: Extract<Page, { kind: "unit" }>; unit:
         </ul>
       </nav>
 
-      <SectionTitle id="ahdaf" n={next()}>
-        الأهداف
-      </SectionTitle>
-      <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-        {unit.objectives.map((o) => (
-          <li
-            key={o}
-            className="flex items-start gap-2.5 rounded-2xl border border-line bg-sheet px-4 py-3"
-          >
-            <Target className="mt-1 size-4 shrink-0 text-terra" aria-hidden />
-            <span className="leading-relaxed">
-              <Mixed text={o} />
-            </span>
-          </li>
-        ))}
-      </ul>
-
       <SectionTitle id="mufradat" n={next()}>
         المفردات
       </SectionTitle>
@@ -264,22 +247,6 @@ function UnitView({ page, unit }: { page: Extract<Page, { kind: "unit" }>; unit:
           />
         ))}
       </div>
-
-      <SectionTitle id="khulasa" n={next()}>
-        الخلاصة
-      </SectionTitle>
-      <aside className="mt-4 rounded-2xl border border-terra/30 bg-terra-soft px-5 py-4">
-        <ul className="flex flex-col gap-2">
-          {unit.summary.map((s) => (
-            <li key={s} className="flex items-start gap-2.5 leading-relaxed">
-              <CheckCircle2 className="mt-1 size-4 shrink-0 text-terra" aria-hidden />
-              <span>
-                <Mixed text={s} />
-              </span>
-            </li>
-          ))}
-        </ul>
-      </aside>
     </>
   );
 }

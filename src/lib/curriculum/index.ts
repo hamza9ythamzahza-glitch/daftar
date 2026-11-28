@@ -179,14 +179,12 @@ export function neighbours(id: string) {
 /** Anchors of a unit page, in display order. */
 export function unitAnchors(unit: Unit) {
   return [
-    { id: "ahdaf", label: "الأهداف" },
     { id: "mufradat", label: "المفردات" },
     { id: "qawaid", label: "القواعد" },
     { id: "amthila", label: "أمثلة" },
     { id: "akhta", label: "أخطاء شائعة" },
     ...(unit.dialogue ? [{ id: "hiwar", label: "حوار" }] : []),
     { id: "tamarin", label: "تمارين" },
-    { id: "khulasa", label: "الخلاصة" },
   ];
 }
 

@@ -20,3 +20,8 @@ android/local.properties
 *.aab
 # @capacitor/assets PNG sources, regenerated from resources/*.svg by npm run app:icons
 /assets/
+
+# Desktop (Electron) build outputs
+/desktop/app/
+/desktop/release/
+/desktop/node_modules/
