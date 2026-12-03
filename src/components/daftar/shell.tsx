@@ -55,7 +55,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-paper text-ink">
-      <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-white/10 bg-night px-3 text-on-ink lg:hidden">
+      <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-white/10 bg-night/92 px-3 text-on-ink backdrop-blur-md lg:hidden">
         <button
           type="button"
           className="grid size-11 place-items-center rounded-xl border border-on-ink/20"
@@ -83,11 +83,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="fixed inset-0 z-40 lg:hidden">
           <button
             type="button"
-            className="absolute inset-0 bg-black/50"
+            className="anim-fade absolute inset-0 bg-black/50 backdrop-blur-[2px]"
             aria-label="إغلاق الفهرس"
             onClick={() => setDrawer(false)}
           />
-          <div className="absolute inset-y-0 right-0 flex w-[min(100%,21rem)] flex-col bg-night text-on-ink shadow-2xl">
+          <div className="anim-drawer absolute inset-y-0 right-0 flex w-[min(100%,21rem)] flex-col bg-night text-on-ink shadow-2xl">
             <div className="flex items-center justify-between px-4 py-3">
               <p className="font-display text-xl">الفهرس</p>
               <button
@@ -138,7 +138,10 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-8 sm:py-10">
           <TopBar />
-          {children}
+          {/* Re-keyed per route so each page eases in (transform/opacity only). */}
+          <div key={pathname} className="page-enter">
+            {children}
+          </div>
           <footer className="mt-14 border-t border-line pt-6 pb-6 text-center text-sm text-muted">
             {CLOUD_ENABLED
               ? "تقدّمك محفوظ على هذا الجهاز، ومع حسابك يُزامَن بين أجهزتك."
@@ -236,7 +239,7 @@ function Progress() {
         aria-valuemax={100}
       >
         <div
-          className="h-full rounded-full bg-saffron transition-[width]"
+          className="bar-fill h-full rounded-full bg-saffron transition-[width] duration-700"
           style={{ width: `${percent}%` }}
         />
       </div>

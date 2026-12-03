@@ -40,30 +40,30 @@ export function HomeView() {
 
   return (
     <div className="flex flex-col gap-10">
-      <header className="relative overflow-hidden rounded-3xl bg-night px-6 py-8 text-on-ink shadow-sm sm:px-10 sm:py-12">
+      <header className="hero-night stagger relative overflow-hidden rounded-3xl px-6 py-9 text-on-ink sm:px-10 sm:py-14">
         <div
-          className="pointer-events-none absolute -top-20 -left-20 size-64 rounded-full bg-terra/30 blur-3xl"
+          className="hero-glow pointer-events-none absolute -top-24 -left-24 size-72 rounded-full bg-terra/35 blur-3xl"
           aria-hidden
         />
         <p className="relative font-latin text-xs tracking-[0.2em] text-saffron uppercase">
           Español · العربية
         </p>
-        <h1 className="relative mt-2 font-display text-4xl leading-tight font-bold sm:text-5xl">
+        <h1 className="relative mt-3 font-display text-[2.1rem] leading-[1.25] font-semibold sm:text-5xl">
           دفتر الإسبانية من الصفر إلى C2
         </h1>
         <p className="relative mt-4 max-w-xl text-lg leading-relaxed text-on-ink/75">
           {t.units} وحدة مرتبة حسب المستوى. في كل وحدة: المفردات مع النطق والمعنى، والقواعد،
           والأمثلة، وأخطاء الناطقين بالعربية، وحوار، وتمارين مع أجوبتها.
         </p>
-        <dl className="relative mt-6 grid max-w-lg grid-cols-3 gap-3">
+        <dl className="relative mt-7 grid max-w-lg grid-cols-3 gap-3">
           {[
             [t.units, "وحدة"],
             [unitWords, "كلمة في الوحدات"],
             [t.exercises, "سؤالًا مع الجواب"],
           ].map(([n, l]) => (
-            <div key={String(l)} className="rounded-2xl bg-white/7 px-3 py-3">
+            <div key={String(l)} className="chip-stat rounded-2xl px-3 py-3">
               <dt className="sr-only">{l}</dt>
-              <dd className="font-latin text-2xl font-semibold tabular-nums">{n}</dd>
+              <dd className="font-display text-2xl font-semibold tabular-nums">{n}</dd>
               <dd className="text-xs text-on-ink/65">{l}</dd>
             </div>
           ))}
@@ -73,7 +73,7 @@ export function HomeView() {
             <Link
               to="/u/$id"
               params={{ id: resume.id }}
-              className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-terra px-5 font-semibold text-on-terra hover:brightness-110"
+              className="press inline-flex min-h-12 items-center gap-2 rounded-2xl bg-terra px-5 font-semibold text-on-terra shadow-[0_8px_20px_-6px_rgb(194_59_34_/_0.7)] hover:brightness-110"
             >
               <PlayCircle className="size-5" />
               تابع: {resume.title}
@@ -82,7 +82,7 @@ export function HomeView() {
             <Link
               to="/u/$id"
               params={{ id: firstUnit.id }}
-              className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-terra px-5 font-semibold text-on-terra hover:brightness-110"
+              className="press inline-flex min-h-12 items-center gap-2 rounded-2xl bg-terra px-5 font-semibold text-on-terra shadow-[0_8px_20px_-6px_rgb(194_59_34_/_0.7)] hover:brightness-110"
             >
               <PlayCircle className="size-5" />
               ابدأ الوحدة 1
@@ -90,7 +90,7 @@ export function HomeView() {
           ) : null}
           <Link
             to="/toc"
-            className="inline-flex min-h-12 items-center gap-2 rounded-2xl border border-on-ink/25 px-5 font-semibold hover:bg-white/8"
+            className="press inline-flex min-h-12 items-center gap-2 rounded-2xl border border-on-ink/25 px-5 font-semibold hover:bg-white/10"
           >
             الفهرس الكامل
           </Link>
@@ -100,7 +100,7 @@ export function HomeView() {
       <AppDownload />
 
       <section aria-labelledby="levels">
-        <h2 id="levels" className="font-display text-2xl font-bold">
+        <h2 id="levels" className="font-display text-2xl font-semibold">
           المستويات
         </h2>
         <div className="mt-4 grid gap-4 md:grid-cols-3">
@@ -113,7 +113,7 @@ export function HomeView() {
               return (
                 <article
                   key={g.id}
-                  className="flex flex-col rounded-2xl border border-line bg-sheet p-5 shadow-sm"
+                  className="reveal lift flex flex-col rounded-[1.25rem] border border-line bg-sheet p-5 shadow-sm"
                 >
                   <div className="flex items-center justify-between">
                     <span className="rounded-full bg-terra px-3 py-1 font-latin text-sm font-bold text-on-terra">
@@ -125,7 +125,10 @@ export function HomeView() {
                   </div>
                   <p className="mt-3 text-sm leading-relaxed text-muted">{g.blurb}</p>
                   <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-line" aria-hidden>
-                    <div className="h-full rounded-full bg-terra" style={{ width: `${pct}%` }} />
+                    <div
+                      className="bar-fill h-full rounded-full bg-terra"
+                      style={{ width: `${pct}%` }}
+                    />
                   </div>
                   <ol className="mt-4 flex flex-col gap-1">
                     {g.ids.map((id) => {
@@ -136,7 +139,7 @@ export function HomeView() {
                           <Link
                             to="/u/$id"
                             params={{ id }}
-                            className="flex items-baseline gap-2 rounded-lg px-1.5 py-1 hover:bg-terra-soft"
+                            className="flex items-baseline gap-2 rounded-lg px-1.5 py-1 transition-colors hover:bg-terra-soft"
                           >
                             <span className="w-5 shrink-0 font-latin text-xs text-muted tabular-nums">
                               {p.kind === "unit" ? p.num : "★"}
@@ -156,7 +159,7 @@ export function HomeView() {
       </section>
 
       <section aria-labelledby="refs">
-        <h2 id="refs" className="font-display text-2xl font-bold">
+        <h2 id="refs" className="font-display text-2xl font-semibold">
           مراجع سريعة
         </h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -165,7 +168,7 @@ export function HomeView() {
               key={id}
               to="/u/$id"
               params={{ id }}
-              className="group flex items-center gap-3 rounded-2xl border border-line bg-sheet px-4 py-3 shadow-sm hover:border-terra"
+              className="reveal lift group flex items-center gap-3 rounded-2xl border border-line bg-sheet px-4 py-3 shadow-sm"
             >
               <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-terra-soft text-terra">
                 <Icon className="size-5" />
@@ -174,7 +177,7 @@ export function HomeView() {
                 <span className="block font-semibold">{label}</span>
                 <span className="block truncate text-sm text-muted">{note}</span>
               </span>
-              <ArrowLeft className="size-4 text-muted group-hover:text-terra" />
+              <ArrowLeft className="size-4 text-muted transition-transform group-hover:-translate-x-1 group-hover:text-terra" />
             </Link>
           ))}
         </div>
@@ -182,9 +185,9 @@ export function HomeView() {
 
       <section
         aria-labelledby="how"
-        className="rounded-2xl border border-line bg-sheet p-5 shadow-sm sm:p-6"
+        className="reveal rounded-[1.25rem] border border-line bg-sheet p-5 shadow-sm sm:p-6"
       >
-        <h2 id="how" className="font-display text-2xl font-bold">
+        <h2 id="how" className="font-display text-2xl font-semibold">
           كيف تدرس بهذا الدفتر
         </h2>
         <ol className="mt-3 flex list-decimal flex-col gap-2 ps-5 leading-relaxed">

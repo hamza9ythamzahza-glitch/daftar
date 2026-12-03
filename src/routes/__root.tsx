@@ -24,6 +24,28 @@ export const Route = createRootRoute({
       { rel: "apple-touch-icon", href: "/icon-180.png" },
       // Fonts are self-hosted (public/fonts) so no visitor request goes to Google.
       { rel: "stylesheet", href: "/fonts/fonts.css" },
+      // Preload the two faces every page paints first (body Arabic + heading Arabic).
+      {
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        href: "/fonts/plex-ar-400-arabic.woff2",
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        href: "/fonts/readex-400-700-arabic.woff2",
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        href: "/fonts/plex-ar-400-latin.woff2",
+        crossOrigin: "anonymous",
+      },
     ],
   }),
   component: () => (

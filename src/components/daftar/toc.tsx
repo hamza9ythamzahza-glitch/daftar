@@ -7,9 +7,9 @@ export function TocView() {
   const done = useDaftar((s) => s.done);
   return (
     <div>
-      <header className="rounded-3xl border border-line bg-sheet px-5 py-6 shadow-sm sm:px-8">
+      <header className="stagger relative overflow-hidden rounded-3xl border border-line bg-sheet px-5 py-7 shadow-sm sm:px-8">
         <p className="font-latin text-sm font-semibold tracking-wide text-terra">Índice</p>
-        <h1 className="mt-1 font-display text-3xl font-bold sm:text-4xl">الفهرس الكامل</h1>
+        <h1 className="mt-1 font-display text-3xl font-semibold sm:text-4xl">الفهرس الكامل</h1>
         <p className="mt-2 text-lg text-muted">
           كل الوحدات والمراجع، مع الوصول المباشر إلى كل قسم.
         </p>
@@ -19,7 +19,7 @@ export function TocView() {
           <section key={g.id} aria-labelledby={`toc-${g.id}`}>
             <h2
               id={`toc-${g.id}`}
-              className="flex items-center gap-3 font-display text-2xl font-bold"
+              className="flex items-center gap-3 font-display text-2xl font-semibold"
             >
               <span className="h-6 w-1.5 rounded-full bg-terra" aria-hidden />
               {g.label}
@@ -33,14 +33,14 @@ export function TocView() {
                 return (
                   <li
                     key={id}
-                    className="rounded-2xl border border-line bg-sheet px-4 py-3 shadow-sm"
+                    className="reveal lift rounded-2xl border border-line bg-sheet px-4 py-3 shadow-sm"
                   >
                     <Link to="/u/$id" params={{ id }} className="group flex items-start gap-3">
                       <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-paper font-latin text-sm font-semibold text-muted">
                         {p.kind === "unit" ? p.num : "★"}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-lg font-semibold group-hover:text-terra">
+                        <span className="block text-lg font-semibold transition-colors group-hover:text-terra">
                           {p.title}
                         </span>
                         <span dir="auto" className="block font-latin text-sm text-muted italic">
@@ -53,7 +53,7 @@ export function TocView() {
                         ) : null}
                       </span>
                       {done[id] ? (
-                        <Check className="mt-1 size-5 text-terra" aria-label="منجز" />
+                        <Check className="anim-check mt-1 size-5 text-terra" aria-label="منجز" />
                       ) : null}
                     </Link>
                     {p.kind === "unit" ? (
@@ -64,7 +64,7 @@ export function TocView() {
                               to="/u/$id"
                               params={{ id }}
                               hash={a.id}
-                              className="inline-block rounded-full border border-line px-2.5 py-0.5 text-xs text-muted hover:border-terra hover:text-terra"
+                              className="inline-block rounded-full border border-line px-2.5 py-0.5 text-xs text-muted hover:border-terra hover:bg-terra-soft hover:text-terra"
                             >
                               {a.label}
                             </Link>

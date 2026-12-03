@@ -1,0 +1,300 @@
+/*
+ * Daftar design layer: typography, elevation, motion.
+ *
+ * Rules for everything in here:
+ *  - motion uses transform / opacity only (cheap on weak phones, no layout work);
+ *  - every animation lives under `prefers-reduced-motion: no-preference`, so
+ *    reduced-motion users get the final state instantly with no movement;
+ *  - nothing here touches stored data, only presentation.
+ */
+
+/* ---------- typography ---------- */
+
+.font-display {
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+.font-display.font-bold,
+.font-display.font-semibold {
+  font-weight: 600;
+}
+/* Spanish phrases: Readex Pro upright (the Arabic-first fonts have no true italic). */
+.font-latin-display {
+  font-weight: 500;
+}
+.font-latin-display.italic {
+  font-style: normal;
+}
+.font-latin {
+  font-feature-settings: "tnum" 0;
+}
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+strong,
+b {
+  font-weight: 600;
+}
+::selection {
+  background: color-mix(in srgb, var(--color-terra) 28%, transparent);
+}
+html {
+  scroll-padding-top: 5rem;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  background-image:
+    radial-gradient(
+      60rem 28rem at 85% -8rem,
+      color-mix(in srgb, var(--color-terra) 7%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      40rem 24rem at -5% 30%,
+      color-mix(in srgb, var(--color-saffron) 4%, transparent),
+      transparent 70%
+    );
+  background-repeat: no-repeat;
+}
+html.dark {
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35), 0 2px 8px -2px rgb(0 0 0 / 0.35);
+  --shadow-md: 0 2px 4px rgb(0 0 0 / 0.35), 0 14px 28px -8px rgb(0 0 0 / 0.55);
+}
+
+/* thin, quiet scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-muted) 40%, transparent) transparent;
+}
+
+/* ---------- surfaces ---------- */
+
+/* Card hover: border + soft lift (only where a real pointer can hover). */
+.lift {
+  transition:
+    transform 0.28s var(--ease-out-expo),
+    box-shadow 0.28s var(--ease-out-expo),
+    border-color 0.2s;
+}
+@media (hover: hover) {
+  .lift:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-terra);
+    box-shadow: var(--shadow-md);
+  }
+}
+
+/* Hero banner on the home page: warm gradient + a faint geometric star pattern. */
+.hero-night {
+  background-color: var(--color-night);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M32 6l7.4 18.6L58 32l-18.6 7.4L32 58l-7.4-18.6L6 32l18.6-7.4z' fill='none' stroke='%23ffffff' stroke-opacity='.05' stroke-width='1'/%3E%3C/svg%3E"),
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--color-terra) 22%, var(--color-night)) 0%,
+      var(--color-night) 55%
+    );
+  box-shadow: var(--shadow-md);
+}
+.hero-glow {
+  will-change: transform;
+}
+
+.chip-stat {
+  background: rgb(255 255 255 / 0.07);
+  border: 1px solid rgb(255 255 255 / 0.08);
+}
+
+/* Section / card title accents */
+.section-badge {
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--color-terra) 82%, white),
+    var(--color-terra)
+  );
+  box-shadow: 0 4px 10px -2px color-mix(in srgb, var(--color-terra) 55%, transparent);
+}
+
+/* Progress fill */
+.bar-fill {
+  transform-origin: left;
+}
+[dir="rtl"] .bar-fill {
+  transform-origin: right;
+}
+
+/* Empty / zero states */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  color: var(--color-muted);
+}
+.empty-state .empty-icon {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: 0.4rem;
+  border-radius: 1.1rem;
+  background: var(--color-terra-soft);
+  color: var(--color-terra);
+}
+.empty-state .empty-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.15rem;
+  color: var(--color-ink);
+}
+
+/* Done-toggle check badge */
+.check-badge {
+  display: inline-grid;
+  place-items: center;
+}
+
+/* ---------- interaction ---------- */
+
+:where(button:not(:disabled), a[href]) {
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+  transition-duration: 0.18s;
+  transition-timing-function: ease;
+}
+@media (prefers-reduced-motion: no-preference) {
+  button:not(:disabled):active,
+  .press:active {
+    transform: scale(0.97);
+  }
+}
+
+/* ---------- motion ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  .page-enter {
+    animation: page-in 0.45s var(--ease-out-expo) backwards;
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  .stagger > * {
+    animation: rise 0.55s var(--ease-out-expo) backwards;
+  }
+  .stagger > :nth-child(2) {
+    animation-delay: 70ms;
+  }
+  .stagger > :nth-child(3) {
+    animation-delay: 140ms;
+  }
+  .stagger > :nth-child(4) {
+    animation-delay: 210ms;
+  }
+  .stagger > :nth-child(5) {
+    animation-delay: 280ms;
+  }
+  .stagger > :nth-child(6) {
+    animation-delay: 350ms;
+  }
+
+  @keyframes drift {
+    from {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    to {
+      transform: translate3d(2.5rem, 1.5rem, 0) scale(1.15);
+    }
+  }
+  .hero-glow {
+    animation: drift 10s ease-in-out 2 alternate both; /* finite: stops after ~20s to spare weak phones */
+  }
+
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  .bar-fill {
+    animation: grow 1s var(--ease-out-expo) 0.25s backwards;
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes slide-in-end {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.97);
+    }
+  }
+  .anim-fade {
+    animation: fade-in 0.25s ease backwards;
+  }
+  .anim-drawer {
+    animation: slide-in-end 0.38s var(--ease-out-expo) backwards;
+  }
+  .anim-pop {
+    animation: pop-in 0.28s var(--ease-out-expo) backwards;
+  }
+
+  @keyframes answer-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+  .anim-answer {
+    animation: answer-in 0.3s var(--ease-out-expo) backwards;
+  }
+
+  @keyframes check-pop {
+    0% {
+      transform: scale(0.4) rotate(-20deg);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1) rotate(0);
+      opacity: 1;
+    }
+  }
+  .anim-check {
+    animation: check-pop 0.5s var(--ease-spring) backwards;
+  }
+
+  /* Scroll-reveal: pure CSS, runs on the compositor, only where supported. */
+  @supports (animation-timeline: view()) {
+    @keyframes reveal {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+    }
+    .reveal {
+      animation: reveal linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}

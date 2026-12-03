@@ -58,9 +58,9 @@ function Hero({
   children?: ReactNode;
 }) {
   return (
-    <header className="relative overflow-hidden rounded-3xl border border-line bg-sheet px-5 py-6 shadow-sm sm:px-8 sm:py-8">
+    <header className="stagger relative overflow-hidden rounded-3xl border border-line bg-sheet px-5 py-7 shadow-md sm:px-8 sm:py-9">
       <div
-        className="pointer-events-none absolute -top-16 -left-16 size-48 rounded-full bg-terra/10 blur-2xl"
+        className="hero-glow pointer-events-none absolute -top-16 -left-16 size-56 rounded-full bg-terra/12 blur-2xl"
         aria-hidden
       />
       <div className="flex flex-wrap items-center gap-2">
@@ -71,18 +71,16 @@ function Hero({
           {kicker}
         </span>
       </div>
-      <h1 className="mt-3 font-display text-3xl leading-tight font-bold sm:text-4xl">{title}</h1>
+      <h1 className="mt-3 font-display text-3xl leading-[1.3] font-semibold sm:text-4xl">
+        {title}
+      </h1>
       {es ? (
-        <p
-          dir="ltr"
-          lang="es"
-          className="mt-1 text-start font-latin-display text-xl text-muted italic"
-        >
+        <p dir="ltr" lang="es" className="mt-1 text-start font-latin-display text-xl text-muted">
           {es}
         </p>
       ) : null}
       {sub ? (
-        <p className="mt-3 font-display text-xl font-semibold">
+        <p className="mt-3 font-display text-xl font-medium">
           <Mixed text={sub} />
         </p>
       ) : null}
@@ -98,9 +96,9 @@ function SectionTitle({ id, n, children }: { id: string; n: number; children: Re
   return (
     <h2
       id={id}
-      className="mt-12 flex scroll-mt-32 items-center gap-3 font-display text-2xl font-bold lg:scroll-mt-20"
+      className="reveal mt-14 flex scroll-mt-32 items-center gap-3 font-display text-2xl font-semibold lg:scroll-mt-20"
     >
-      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-terra font-latin text-sm text-on-terra">
+      <span className="section-badge grid size-9 shrink-0 place-items-center rounded-full font-display text-sm text-on-terra">
         {n}
       </span>
       {children}
@@ -144,14 +142,14 @@ function UnitView({ page, unit }: { page: Extract<Page, { kind: "unit" }>; unit:
 
       <nav
         aria-label="أقسام الوحدة"
-        className="sticky top-16 z-20 -mx-4 mt-4 overflow-x-auto border-b border-line bg-paper/95 px-4 py-2 backdrop-blur lg:top-0"
+        className="sticky top-16 z-20 -mx-4 mt-4 overflow-x-auto border-b border-line bg-paper/85 px-4 py-2.5 backdrop-blur-md lg:top-0"
       >
         <ul className="flex gap-1.5 whitespace-nowrap">
           {anchors.map((a) => (
             <li key={a.id}>
               <a
                 href={`#${a.id}`}
-                className="inline-block rounded-full border border-line bg-sheet px-3 py-1 text-sm hover:border-terra hover:text-terra"
+                className="press inline-block rounded-full border border-line bg-sheet px-3.5 py-1 text-sm shadow-xs hover:border-terra hover:bg-terra-soft hover:text-terra"
               >
                 {a.label}
               </a>
@@ -194,7 +192,10 @@ function UnitView({ page, unit }: { page: Extract<Page, { kind: "unit" }>; unit:
       </SectionTitle>
       <ul className="mt-4 flex flex-col gap-3">
         {unit.mistakes.map((m) => (
-          <li key={m.wrong} className="rounded-2xl border border-line bg-sheet px-4 py-3 shadow-sm">
+          <li
+            key={m.wrong}
+            className="reveal rounded-2xl border border-line bg-sheet px-4 py-3 shadow-sm"
+          >
             <p className="flex items-start gap-2">
               <X className="mt-1.5 size-4 shrink-0 text-terra" aria-label="خطأ" />
               <span
@@ -286,11 +287,13 @@ function DoneToggle({ id }: { id: string }) {
         type="button"
         aria-pressed={on}
         onClick={() => toggle(id)}
-        className={`inline-flex min-h-12 items-center gap-2 rounded-2xl border px-5 text-base font-semibold shadow-sm transition-colors ${
-          on ? "border-terra bg-terra text-on-terra" : "border-line bg-sheet hover:border-terra"
+        className={`press inline-flex min-h-12 items-center gap-2 rounded-2xl border px-5 text-base font-semibold shadow-sm transition-colors ${
+          on
+            ? "border-terra bg-terra text-on-terra shadow-[0_8px_20px_-6px_rgb(194_59_34_/_0.6)]"
+            : "border-line bg-sheet hover:border-terra"
         }`}
       >
-        <Check className="size-5" />
+        <Check key={String(on)} className={`size-5 ${on ? "anim-check" : ""}`} />
         {on ? "أنهيت هذا الدرس" : "علّم هذا الدرس كمنجز"}
       </button>
     </div>
@@ -315,7 +318,7 @@ function PagerLink({ page, dir }: { page: Page; dir: "prev" | "next" }) {
     <Link
       to="/u/$id"
       params={{ id: page.id }}
-      className={`group flex items-center gap-3 rounded-2xl border border-line bg-sheet px-4 py-3 text-start shadow-sm hover:border-terra ${
+      className={`lift group flex items-center gap-3 rounded-2xl border border-line bg-sheet px-4 py-3 text-start shadow-sm ${
         dir === "next" ? "sm:col-start-2 sm:flex-row-reverse sm:text-end" : ""
       }`}
     >

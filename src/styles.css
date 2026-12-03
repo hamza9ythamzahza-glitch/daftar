@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./design.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -19,11 +20,19 @@
   --color-a1: #c23b22;
   --color-a2: #c23b22;
   --color-b1: #c23b22;
-  --font-sans: "Rubik", "Segoe UI", Tahoma, sans-serif;
-  --font-display: "Reem Kufi", "Young Serif", Georgia, serif;
-  --font-latin: "Rubik", sans-serif;
-  --font-latin-display: "Young Serif", "Reem Kufi", Georgia, serif;
-  --radius-card: 1rem;
+  /* Self-hosted OFL fonts (see public/fonts): Plex Sans Arabic for text, Readex Pro for headings. */
+  --font-sans: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --font-display: "Readex Pro", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --font-latin: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-latin-display: "Readex Pro", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --radius-card: 1.25rem;
+  /* Soft, warm elevation (replaces Tailwind's default grey shadows). */
+  --shadow-xs: 0 1px 1px rgb(60 40 20 / 0.05);
+  --shadow-sm: 0 1px 2px rgb(60 40 20 / 0.06), 0 2px 8px -2px rgb(60 40 20 / 0.08);
+  --shadow-md: 0 2px 4px rgb(60 40 20 / 0.06), 0 12px 24px -8px rgb(60 40 20 / 0.16);
+  --shadow-2xl: 0 24px 60px -12px rgb(30 18 8 / 0.45);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 html.dark {
@@ -55,7 +64,8 @@ html.dark {
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 1.0625rem;
-    line-height: 1.7;
+    line-height: 1.75;
+    font-synthesis: none;
   }
 
   button:not(:disabled),

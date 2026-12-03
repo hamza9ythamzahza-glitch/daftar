@@ -21,7 +21,7 @@ function DownloadButton({ f, primary, text }: { f: AppFile; primary?: boolean; t
       download
       className={
         primary
-          ? "inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-terra px-5 font-semibold text-on-terra hover:brightness-110"
+          ? "inline-flex min-h-12 items-center justify-center gap-2 press rounded-2xl bg-terra px-5 font-semibold text-on-terra shadow-[0_8px_20px_-6px_rgb(194_59_34_/_0.6)] hover:brightness-110"
           : "inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-line bg-sheet px-4 text-sm font-semibold hover:border-terra hover:text-terra"
       }
     >
@@ -58,7 +58,7 @@ function DownloadSection() {
     <section
       id="app"
       aria-labelledby="app-title"
-      className="rounded-2xl border border-line bg-sheet p-5 shadow-sm sm:p-6"
+      className="reveal rounded-[1.25rem] border border-line bg-sheet p-5 shadow-sm sm:p-6"
     >
       <h2 id="app-title" className="font-display text-2xl font-bold">
         تطبيقات دفتر

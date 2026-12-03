@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { BookOpen, Hash, Search, Type, X } from "lucide-react";
+import { BookOpen, Hash, Search, SearchX, Type, X } from "lucide-react";
 import { search, type SearchHit } from "@/lib/curriculum";
 import { Mixed } from "./blocks";
 import { useDaftar } from "./store";
@@ -77,11 +77,11 @@ function Palette({ onClose }: { onClose: () => void }) {
     >
       <button
         type="button"
-        className="absolute inset-0 bg-black/45"
+        className="anim-fade absolute inset-0 bg-black/45 backdrop-blur-[2px]"
         aria-label="إغلاق"
         onClick={onClose}
       />
-      <div className="relative flex max-h-[80vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-line bg-sheet shadow-2xl">
+      <div className="anim-pop relative flex max-h-[80vh] w-full max-w-xl flex-col overflow-hidden rounded-[1.25rem] border border-line bg-sheet shadow-2xl">
         <div className="flex items-center gap-2 border-b border-line px-4">
           <Search className="size-5 shrink-0 text-muted" aria-hidden />
           <input
@@ -119,7 +119,13 @@ function Palette({ onClose }: { onClose: () => void }) {
             </div>
           </div>
         ) : hits.length === 0 ? (
-          <p className="px-4 py-6 text-muted">لا نتائج لـ «{query}».</p>
+          <div className="empty-state" role="status">
+            <span className="empty-icon" aria-hidden>
+              <SearchX className="size-7" />
+            </span>
+            <p className="empty-title">لا نتائج لـ «{query}»</p>
+            <p className="max-w-xs text-sm">جرّب كلمة أقصر، أو اكتبها بالعربية أو بالإسبانية.</p>
+          </div>
         ) : (
           <ul ref={list} className="overflow-y-auto py-2" role="listbox">
             {hits.map((hit, i) => {

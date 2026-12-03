@@ -38,7 +38,7 @@ export function Quiz({
         <button
           type="button"
           onClick={() => setShown(all ? {} : Object.fromEntries(items.map((_, i) => [i, true])))}
-          className="rounded-xl border border-line bg-paper px-3 py-1.5 text-sm font-semibold hover:border-terra"
+          className="rounded-xl border border-line bg-paper px-3 py-1.5 text-sm font-semibold hover:border-terra hover:bg-terra-soft"
         >
           {all ? "إخفاء الأجوبة" : "إظهار كل الأجوبة"}
         </button>
@@ -59,7 +59,7 @@ export function Quiz({
                   {item.q}
                 </p>
                 {open ? (
-                  <p className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <p className="anim-answer mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
                     <span
                       dir="auto"
                       className="font-latin rounded-lg bg-a1/12 px-2 py-0.5 font-semibold text-terra"
@@ -78,7 +78,7 @@ export function Quiz({
                 type="button"
                 aria-expanded={open}
                 onClick={() => setShown((p) => ({ ...p, [i]: !p[i] }))}
-                className="shrink-0 rounded-xl border border-line px-3 py-1.5 text-sm whitespace-nowrap text-muted hover:border-terra hover:text-ink"
+                className="shrink-0 rounded-xl border border-line px-3 py-1.5 text-sm whitespace-nowrap text-muted hover:border-terra hover:bg-terra-soft hover:text-ink"
               >
                 {open ? "إخفاء" : "أظهر الجواب"}
               </button>
@@ -273,7 +273,7 @@ export function BlockView({ block }: { block: Block }) {
         {block.items.map((item) => (
           <li
             key={item.href}
-            className="rounded-2xl border border-line bg-sheet px-4 py-3 shadow-sm"
+            className="lift rounded-2xl border border-line bg-sheet px-4 py-3 shadow-sm"
           >
             <a
               href={item.href}
