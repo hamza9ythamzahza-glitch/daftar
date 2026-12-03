@@ -8,6 +8,7 @@
  *                 in-app: gentle slide-up cards, horizontal (RTL-aware) page slide
  *   c  Bold       terra panel sweep, letters rise through a mask; in-app: snappy
  *                 spring press, quick fade-through pages
+ *   d  Drop       letters fall one by one, then the app icon; in-app: same soft fades as A (default)
  *
  * Rules: transform/opacity everywhere; clip-path and stroke-dashoffset only
  * inside the ≤1.5 s intro; everything is under prefers-reduced-motion:
@@ -207,6 +208,30 @@
   color: color-mix(in srgb, var(--color-on-terra) 60%, transparent);
 }
 
+/* D — Drop: letters fall, then the existing favicon (notebook mark) */
+.id-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.15rem;
+}
+.id-logo {
+  width: 3.75rem;
+  height: 3.75rem;
+  border-radius: 0.85rem;
+}
+.id-name {
+  margin: 0;
+  font-size: clamp(3rem, 16vw, 4.6rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.id-l {
+  display: inline-block;
+}
+
 /* ---------- motion (everything below needs motion allowed) ---------- */
 
 @media (prefers-reduced-motion: no-preference) {
@@ -356,35 +381,80 @@
     animation: ia-fade 0.3s ease 0.8s both;
   }
 
+  /* ===== intro D ===== */
+  @keyframes id-drop {
+    from {
+      opacity: 0;
+      transform: translateY(-1.25em);
+    }
+  }
+  @keyframes id-logo {
+    from {
+      opacity: 0;
+      transform: scale(0.72);
+    }
+  }
+  @keyframes id-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  .intro-d {
+    animation: id-fade 0.2s ease both;
+    transition: opacity 0.28s ease;
+  }
+  .intro-d.is-leaving {
+    opacity: 0;
+  }
+  .id-l {
+    animation: id-drop 0.5s var(--ease-spring) calc(0.04s + var(--i, 0) * 0.09s) both;
+  }
+  .id-logo {
+    animation: id-logo 0.45s var(--ease-spring) 0.72s both;
+  }
+
   /* ===== in-app: A — Calm (soft fades only) ===== */
   @keyframes a-fade {
     from {
       opacity: 0;
     }
   }
-  html[data-motion="a"] .page-enter {
+  html[data-motion="a"],
+  html[data-motion="d"] .page-enter {
     animation: a-fade 0.28s ease backwards;
   }
-  html[data-motion="a"] .stagger > *,
-  html[data-motion="a"] .hero-glow,
-  html[data-motion="a"] .bar-fill,
-  html[data-motion="a"] .reveal {
+  html[data-motion="a"],
+  html[data-motion="d"] .stagger > *,
+  html[data-motion="a"],
+  html[data-motion="d"] .hero-glow,
+  html[data-motion="a"],
+  html[data-motion="d"] .bar-fill,
+  html[data-motion="a"],
+  html[data-motion="d"] .reveal {
     animation: none;
   }
-  html[data-motion="a"] .anim-drawer,
-  html[data-motion="a"] .anim-pop,
-  html[data-motion="a"] .anim-answer,
-  html[data-motion="a"] .anim-check {
+  html[data-motion="a"],
+  html[data-motion="d"] .anim-drawer,
+  html[data-motion="a"],
+  html[data-motion="d"] .anim-pop,
+  html[data-motion="a"],
+  html[data-motion="d"] .anim-answer,
+  html[data-motion="a"],
+  html[data-motion="d"] .anim-check {
     animation: a-fade 0.22s ease backwards;
   }
-  html[data-motion="a"] button:not(:disabled):active,
-  html[data-motion="a"] .press:active {
+  html[data-motion="a"],
+  html[data-motion="d"] button:not(:disabled):active,
+  html[data-motion="a"],
+  html[data-motion="d"] .press:active {
     transform: none;
   }
-  html[data-motion="a"] .lift:hover {
+  html[data-motion="a"],
+  html[data-motion="d"] .lift:hover {
     transform: none;
   }
-  html[data-motion="a"] {
+  html[data-motion="a"],
+  html[data-motion="d"] {
     scroll-behavior: auto;
   }
 

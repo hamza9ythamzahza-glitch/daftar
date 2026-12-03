@@ -8,7 +8,7 @@ const TOTAL_MS = 1450;
 const EXIT_MS = 280;
 
 type Phase = "off" | "in" | "out";
-export type MotionStyle = "a" | "b" | "c";
+export type MotionStyle = "a" | "b" | "c" | "d";
 
 /** Module-level so React Strict Mode's remount and route changes never replay it. */
 let inflight: Phase | "pending" = "pending";
@@ -34,17 +34,17 @@ function markSeen() {
   }
 }
 
-/** Demo switch: set by the inline script in <head> from ?motion=a|b|c. */
+/** Demo switch: set by the inline script in <head> from ?motion=a|b|c|d. */
 function currentStyle(): MotionStyle {
   const v = document.documentElement.getAttribute("data-motion");
-  return v === "b" || v === "c" ? v : "a";
+  return v === "a" || v === "b" || v === "c" || v === "d" ? v : "d";
 }
 
 const TAGLINE = "دفتر الإسبانية من الصفر إلى C2";
 
 export function IntroSplash() {
   const [phase, setPhase] = useState<Phase>(() => (inflight === "pending" ? "off" : inflight));
-  const [style, setStyle] = useState<MotionStyle>("a");
+  const [style, setStyle] = useState<MotionStyle>("d");
 
   useEffect(() => {
     if (inflight !== "pending") {
@@ -106,8 +106,16 @@ export function IntroSplash() {
         }
       }}
     >
-      {style === "a" ? <CalmIntro /> : style === "b" ? <NotebookIntro /> : <BoldIntro />}
-      <p className="intro-hint">اضغط للمتابعة</p>
+      {style === "a" ? (
+        <CalmIntro />
+      ) : style === "b" ? (
+        <NotebookIntro />
+      ) : style === "c" ? (
+        <BoldIntro />
+      ) : (
+        <DropIntro />
+      )}
+      {style === "d" ? null : <p className="intro-hint">اضغط للمتابعة</p>}
     </div>
   );
 }
@@ -165,5 +173,22 @@ function BoldIntro() {
         <p className="ic-tag">{TAGLINE}</p>
       </div>
     </>
+  );
+}
+
+/** D — Letters drop one by one, then the existing app icon sits above the word. No other text. */
+function DropIntro() {
+  const letters = "Daftar".split("");
+  return (
+    <div className="id-stack">
+      <img className="id-logo" src="/favicon.svg" alt="" width={64} height={64} />
+      <p className="id-name font-display" dir="ltr">
+        {letters.map((l, i) => (
+          <span key={i} className="id-l" style={{ ["--i" as string]: i }}>
+            {l}
+          </span>
+        ))}
+      </p>
+    </div>
   );
 }
