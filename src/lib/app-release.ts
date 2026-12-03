@@ -4,7 +4,8 @@
  * public repo; update these fields together whenever a new release is
  * published. (This module is tree-shaken out of the offline app builds.)
  */
-export const APP_VERSION = "1.1.0";
+export const APP_VERSION = "1.2.2";
+export const DESKTOP_VERSION = "1.1.0";
 
 export type AppFile = {
   label: string;
@@ -16,10 +17,10 @@ export type AppFile = {
 
 export const APK: AppFile = {
   label: "APK",
-  file: "daftar-1.1.0.apk",
-  url: "https://github.com/hamza9ythamzahza-glitch/daftar/releases/download/v1.1.0/daftar-1.1.0.apk",
-  sizeBytes: 4241133,
-  sha256: "f45e554817c15d654956f05b883cc01b3ade8203e7053d63c81f3b5a93cc6de9",
+  file: "daftar-1.2.2.apk",
+  url: "https://github.com/hamza9ythamzahza-glitch/daftar/releases/download/v1.2.2/daftar-1.2.2.apk",
+  sizeBytes: 4847803,
+  sha256: "8f3b93f6a1da37d255080375c13c76fb9f6052b978d1f0c4d7997601646fdb97",
 };
 
 export const WINDOWS_INSTALLER: AppFile = {

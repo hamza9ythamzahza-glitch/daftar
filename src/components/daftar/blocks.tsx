@@ -3,6 +3,7 @@ import { Check } from "lucide-react";
 import type { Block, QuizItem } from "@/lib/notes";
 import { arabicPron } from "@/lib/curriculum";
 import { langMeta, type Lang, type VocabRow } from "@/lib/curriculum/types";
+import { SpeakButton } from "./speak-button";
 
 const LangContext = createContext<Lang>("es");
 
@@ -215,12 +216,15 @@ export function BlockView({ block }: { block: Block }) {
             key={item.es}
             className="grid gap-1 border-b border-line px-4 py-3 last:border-b-0 sm:grid-cols-2 sm:items-baseline sm:gap-6"
           >
-            <span
-              dir="ltr"
-              lang={lang}
-              className="text-start font-latin-display text-xl leading-snug italic"
-            >
-              {item.es}
+            <span className="flex items-start gap-1.5">
+              <span
+                dir="ltr"
+                lang={lang}
+                className="text-start font-latin-display text-xl leading-snug italic"
+              >
+                {item.es}
+              </span>
+              <SpeakButton text={item.es} lang={lang} />
             </span>
             {hideAr ? null : (
               <span className="text-muted">
@@ -452,12 +456,15 @@ export function VocabTable({ title, rows }: { title: string; rows: VocabRow[] })
               key={`${es}-${i}`}
               className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-0.5 border-b border-line px-4 py-2.5 last:border-b-0 even:bg-paper/30 sm:grid-cols-[minmax(0,1.15fr)_minmax(0,0.95fr)_minmax(0,1.2fr)] sm:gap-4"
             >
-              <span
-                dir="ltr"
-                lang={lang}
-                className="text-start font-latin text-[1.05rem] font-semibold"
-              >
-                {es}
+              <span className="flex items-baseline gap-1.5">
+                <span
+                  dir="ltr"
+                  lang={lang}
+                  className="text-start font-latin text-[1.05rem] font-semibold"
+                >
+                  {es}
+                </span>
+                <SpeakButton text={es} lang={lang} />
               </span>
               <span className="text-end text-sm text-muted sm:text-start sm:text-base" lang="ar">
                 {pron ?? (lang === "es" ? arabicPron(es) : "—")}

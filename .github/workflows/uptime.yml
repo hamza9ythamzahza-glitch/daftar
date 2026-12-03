@@ -1,0 +1,67 @@
+# Checklist 10 (alerts), free: every 30 minutes GitHub checks that the Daftar
+# site and its Supabase backend answer. On failure it opens ONE GitHub issue
+# labelled "uptime" (GitHub notifies repo watchers); when everything is OK
+# again it comments and closes it. Nothing is emailed/texted by this workflow.
+# Optional: set the repo variable SUPABASE_ANON_KEY (the public key) to also
+# check Supabase Auth health.
+name: uptime
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency: uptime
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE: https://daftar-psi-six.vercel.app
+      SUPABASE_URL: https://axywjobzprjaflhuhcrj.supabase.co
+      SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Probe
+        id: probe
+        run: |
+          fail=""
+          probe() { # name url [header]
+            local code
+            for i in 1 2 3; do
+              code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 ${3:+-H "$3"} "$2" || echo 000)
+              [ "$code" = "200" ] && break
+              sleep 10
+            done
+            echo "$1: $code"
+            [ "$code" = "200" ] || fail="$fail\n- $1 returned HTTP $code"
+          }
+          probe "site home" "$SITE/"
+          probe "site lesson page" "$SITE/u/saludos"
+          probe "privacy page" "$SITE/privacy"
+          if [ -n "$SUPABASE_ANON_KEY" ]; then
+            probe "supabase auth" "$SUPABASE_URL/auth/v1/health" "apikey: $SUPABASE_ANON_KEY"
+          fi
+          {
+            echo "failed<<EOF"
+            printf "%b\n" "$fail"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+      - name: Open or update alert issue
+        if: steps.probe.outputs.failed != ''
+        env:
+          FAILED: ${{ steps.probe.outputs.failed }}
+        run: |
+          gh label create uptime --color B60205 --description "Automatic uptime alert" 2>/dev/null || true
+          body=$(printf "Uptime check failed at %s UTC:\n%s\n\nRun: %s/%s/actions/runs/%s" "$(date -u +%FT%TZ)" "$FAILED" "$GITHUB_SERVER_URL" "$GH_REPO" "$GITHUB_RUN_ID")
+          open=$(gh issue list --label uptime --state open --json number --jq '.[0].number')
+          if [ -n "$open" ]; then gh issue comment "$open" --body "$body"; else gh issue create --title "Daftar is down" --label uptime --body "$body"; fi
+          exit 1
+      - name: Close alert issue when healthy
+        if: steps.probe.outputs.failed == ''
+        run: |
+          for n in $(gh issue list --label uptime --state open --json number --jq '.[].number'); do
+            gh issue close "$n" --comment "Back up at $(date -u +%FT%TZ) UTC."
+          done
