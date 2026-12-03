@@ -76,6 +76,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         >
           <Search className="size-5" />
         </button>
+        {CLOUD_ENABLED ? <AccountLink compact tone="night" /> : null}
         <ThemeButton />
       </header>
 
@@ -101,6 +102,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
             <Progress />
             <SideNav />
+            {CLOUD_ENABLED ? (
+              <div className="px-5 py-4">
+                <AccountLink wide tone="night" />
+              </div>
+            ) : null}
           </div>
         </div>
       ) : null}
@@ -204,17 +210,47 @@ function TopBar() {
   );
 }
 
-function AccountLink() {
+function AccountLink({
+  compact,
+  wide,
+  tone = "sheet",
+}: {
+  compact?: boolean;
+  wide?: boolean;
+  tone?: "sheet" | "night";
+}) {
   const session = useCloud((s) => s.session);
+  const label = session ? "حسابي" : "دخول";
+  const night = tone === "night";
   return (
     <Link
       to="/account"
-      className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-sheet px-3 py-2 text-sm font-semibold shadow-sm hover:border-terra"
-      activeProps={{ className: "border-terra text-terra" }}
+      aria-label={label}
+      title={label}
+      className={
+        compact
+          ? `grid size-11 place-items-center rounded-xl border ${
+              night
+                ? "border-on-ink/20 text-on-ink/85 hover:bg-white/8"
+                : "border-line bg-sheet shadow-sm hover:border-terra"
+            }`
+          : `inline-flex items-center justify-center gap-1.5 rounded-xl border text-sm font-semibold ${
+              wide ? "w-full min-h-11 px-3" : "px-3 py-2"
+            } ${
+              night
+                ? "border-on-ink/20 text-on-ink/85 hover:bg-white/8"
+                : "border-line bg-sheet shadow-sm hover:border-terra"
+            }`
+      }
+      activeProps={
+        night
+          ? { className: "bg-terra text-on-terra border-terra hover:bg-terra" }
+          : { className: "border-terra text-terra" }
+      }
       data-testid="account-link"
     >
       {session ? <Cloud className="size-4" /> : <UserRound className="size-4" />}
-      {session ? "حسابي" : "دخول"}
+      {compact ? null : label}
     </Link>
   );
 }
