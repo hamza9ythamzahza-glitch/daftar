@@ -3,7 +3,7 @@ import { IntroSplash } from "@/components/daftar/intro";
 import { AuthProvider } from "@/lib/auth/provider";
 import appCss from "../styles.css?url";
 
-const APP_NAME = "Daftar — دفتر الإسبانية";
+const APP_NAME = "Daftar — دفتر الإسبانية والألمانية والفرنسية";
 
 /**
  * Demo switch for the motion options (?motion=a|b|c|d). Runs before first paint:
@@ -24,7 +24,7 @@ export const Route = createRootRoute({
       {
         name: "description",
         content:
-          "دفتر لتعلّم الإسبانية من الصفر إلى C2: النطق، والقواعد، والأفعال، والمفردات، والحوارات، والتمارين مع الأجوبة.",
+          "دفتر لتعلّم الإسبانية والألمانية والفرنسية من A1 إلى C2: النطق، والقواعد، والمفردات، والحوارات، والتمارين مع الأجوبة.",
       },
       { name: "theme-color", content: "#1c1814" },
     ],

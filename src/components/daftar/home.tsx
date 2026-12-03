@@ -9,7 +9,18 @@ import {
   PlayCircle,
   Sparkles,
 } from "lucide-react";
-import { groups, pageById, pages, totals, unitStats, units } from "@/lib/curriculum";
+import {
+  groups,
+  groupLang,
+  LANGS,
+  langMeta,
+  pageById,
+  pages,
+  totals,
+  unitStats,
+  units,
+} from "@/lib/curriculum";
+import { Flag } from "./flags";
 import { TENSES, VERBS } from "@/lib/curriculum/conjugation";
 import { AppDownload } from "./app-download";
 import { useDaftar } from "./store";
@@ -22,7 +33,9 @@ const QUICK = [
     note: `${VERBS.length} فعلًا × ${TENSES.length} زمنًا`,
   },
   { id: "ibarat", icon: MessagesSquare, label: "كتيّب العبارات", note: "الفندق، المطعم، الطوارئ…" },
-  { id: "nutq", icon: Languages, label: "دليل النطق", note: "الأبجدية والنبر" },
+  { id: "nutq", icon: Languages, label: "نطق الإسبانية", note: "الأبجدية والنبر" },
+  { id: "de-nutq", icon: Languages, label: "نطق الألمانية", note: "ä ö ü و ß و ch" },
+  { id: "fr-nutq", icon: Languages, label: "نطق الفرنسية", note: "الحركات والأنف و liaison" },
   { id: "khada3", icon: Sparkles, label: "كلمات خادعة", note: "وكلمات من أصل عربي" },
   { id: "qiraa", icon: BookOpenText, label: "نصوص مع الترجمة", note: "من A1 إلى C2" },
   { id: "af3al", icon: Library, label: "قائمة الأفعال", note: "بترتيب الأهمية" },
@@ -46,14 +59,15 @@ export function HomeView() {
           aria-hidden
         />
         <p className="relative font-latin text-xs tracking-[0.2em] text-saffron uppercase">
-          Español · العربية
+          Español · Deutsch · Français · العربية
         </p>
         <h1 className="relative mt-3 font-display text-[2.1rem] leading-[1.25] font-semibold sm:text-5xl">
-          دفتر الإسبانية من الصفر إلى C2
+          دفتر الإسبانية والألمانية والفرنسية من الصفر إلى C2
         </h1>
         <p className="relative mt-4 max-w-xl text-lg leading-relaxed text-on-ink/75">
-          {t.units} وحدة مرتبة حسب المستوى. في كل وحدة: المفردات مع النطق والمعنى، والقواعد،
-          والأمثلة، وأخطاء الناطقين بالعربية، وحوار، وتمارين مع أجوبتها.
+          ثلاث لغات، من A1 إلى C2. الإسبانية كاملة بالوحدات المفصّلة؛ والألمانية والفرنسية بدروس
+          مركّزة لكل مستوى: المفردات، والقواعد، والأمثلة، والأخطاء الشائعة، وحوار، وتمارين مع
+          أجوبتها.
         </p>
         <dl className="relative mt-7 grid max-w-lg grid-cols-3 gap-3">
           {[
@@ -99,64 +113,111 @@ export function HomeView() {
 
       <AppDownload />
 
-      <section aria-labelledby="levels">
-        <h2 id="levels" className="font-display text-2xl font-semibold">
-          المستويات
+      <section aria-labelledby="langs" className="flex flex-col gap-4">
+        <h2 id="langs" className="font-display text-2xl font-semibold">
+          اللغات الثلاث
         </h2>
-        <div className="mt-4 grid gap-4 md:grid-cols-3">
-          {groups
-            .filter((g) => g.level)
-            .map((g) => {
-              const total = g.ids.length;
-              const finished = g.ids.filter((id) => done[id]).length;
-              const pct = Math.round((finished / total) * 100);
-              return (
-                <article
-                  key={g.id}
-                  className="reveal lift flex flex-col rounded-[1.25rem] border border-line bg-sheet p-5 shadow-sm"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="rounded-full bg-terra px-3 py-1 font-latin text-sm font-bold text-on-terra">
-                      {g.level}
-                    </span>
-                    <span className="font-latin text-sm text-muted tabular-nums">
-                      {finished}/{total}
-                    </span>
-                  </div>
-                  <p className="mt-3 text-sm leading-relaxed text-muted">{g.blurb}</p>
-                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-line" aria-hidden>
-                    <div
-                      className="bar-fill h-full rounded-full bg-terra"
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
-                  <ol className="mt-4 flex flex-col gap-1">
-                    {g.ids.map((id) => {
-                      const p = pageById.get(id);
-                      if (!p) return null;
-                      return (
-                        <li key={id}>
-                          <Link
-                            to="/u/$id"
-                            params={{ id }}
-                            className="flex items-baseline gap-2 rounded-lg px-1.5 py-1 transition-colors hover:bg-terra-soft"
-                          >
-                            <span className="w-5 shrink-0 font-latin text-xs text-muted tabular-nums">
-                              {p.kind === "unit" ? p.num : "★"}
-                            </span>
-                            <span className={`flex-1 ${done[id] ? "text-muted line-through" : ""}`}>
-                              {p.title}
-                            </span>
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ol>
-                </article>
-              );
-            })}
+        <div className="grid gap-4 md:grid-cols-3">
+          {LANGS.map((lang) => {
+            const langUnits = units.filter((u) => (u.lang ?? "es") === lang.id);
+            const words = langUnits.reduce((n, u) => n + unitStats(u).words, 0);
+            const first = pages.find((p) => p.lang === lang.id);
+            return (
+              <article
+                key={lang.id}
+                className="reveal lift flex flex-col rounded-[1.25rem] border border-line bg-sheet p-5 shadow-sm"
+              >
+                <div className="flex items-center gap-2">
+                  <Flag lang={lang.id} title={lang.name} />
+                  <p className="font-latin text-sm font-semibold tracking-wide text-terra">
+                    {lang.name}
+                  </p>
+                </div>
+                <h3 className="mt-2 font-display text-xl font-semibold">{lang.nameAr}</h3>
+                <p className="mt-1 text-sm text-muted">
+                  {langUnits.length} وحدة · {words} كلمة في الوحدات
+                </p>
+                {first ? (
+                  <Link
+                    to="/u/$id"
+                    params={{ id: first.id }}
+                    className="press mt-4 inline-flex min-h-11 items-center justify-center rounded-2xl bg-terra px-4 font-semibold text-on-terra hover:brightness-110"
+                  >
+                    ابدأ {lang.nameAr}
+                  </Link>
+                ) : null}
+              </article>
+            );
+          })}
         </div>
       </section>
+
+      {LANGS.map((lang) => (
+        <section key={lang.id} aria-labelledby={`levels-${lang.id}`}>
+          <h2
+            id={`levels-${lang.id}`}
+            className="flex items-center gap-2 font-display text-2xl font-semibold"
+          >
+            <Flag lang={lang.id} title={lang.name} />
+            {lang.nameAr} · المستويات
+          </h2>
+          <div className="mt-4 grid gap-4 md:grid-cols-3">
+            {groups
+              .filter((g) => g.level && groupLang(g) === lang.id)
+              .map((g) => {
+                const total = g.ids.length;
+                const finished = g.ids.filter((id) => done[id]).length;
+                const pct = Math.round((finished / total) * 100);
+                return (
+                  <article
+                    key={g.id}
+                    className="reveal lift flex flex-col rounded-[1.25rem] border border-line bg-sheet p-5 shadow-sm"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="rounded-full bg-terra px-3 py-1 font-latin text-sm font-bold text-on-terra">
+                        {g.level}
+                      </span>
+                      <span className="font-latin text-sm text-muted tabular-nums">
+                        {finished}/{total}
+                      </span>
+                    </div>
+                    <p className="mt-3 text-sm leading-relaxed text-muted">{g.blurb}</p>
+                    <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-line" aria-hidden>
+                      <div
+                        className="bar-fill h-full rounded-full bg-terra"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                    <ol className="mt-4 flex flex-col gap-1">
+                      {g.ids.map((id) => {
+                        const p = pageById.get(id);
+                        if (!p) return null;
+                        return (
+                          <li key={id}>
+                            <Link
+                              to="/u/$id"
+                              params={{ id }}
+                              className="flex items-baseline gap-2 rounded-lg px-1.5 py-1 transition-colors hover:bg-terra-soft"
+                            >
+                              <span className="w-5 shrink-0 font-latin text-xs text-muted tabular-nums">
+                                {p.kind === "unit" ? p.num : "★"}
+                              </span>
+                              <span
+                                className={`flex-1 ${done[id] ? "text-muted line-through" : ""}`}
+                              >
+                                {p.title}
+                              </span>
+                            </Link>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  </article>
+                );
+              })}
+          </div>
+        </section>
+      ))}
 
       <section aria-labelledby="refs">
         <h2 id="refs" className="font-display text-2xl font-semibold">

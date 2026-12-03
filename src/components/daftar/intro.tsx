@@ -45,7 +45,7 @@ function currentStyle(): MotionStyle {
   return v === "a" || v === "b" || v === "c" || v === "d" ? v : "d";
 }
 
-const TAGLINE = "دفتر الإسبانية من الصفر إلى C2";
+const TAGLINE = "دفتر الإسبانية والألمانية والفرنسية من الصفر إلى C2";
 
 export function IntroSplash() {
   const [phase, setPhase] = useState<Phase>(() => (inflight === "pending" ? "off" : inflight));
@@ -101,7 +101,7 @@ export function IntroSplash() {
       className={`intro-splash intro-${style}${phase === "out" ? " is-leaving" : ""}`}
       role="dialog"
       aria-modal="true"
-      aria-label="دفتر الإسبانية"
+      aria-label="Daftar، دفتر الإسبانية والألمانية والفرنسية"
       tabIndex={0}
       autoFocus
       onClick={dismiss}

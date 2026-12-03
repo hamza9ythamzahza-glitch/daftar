@@ -4,8 +4,20 @@ export type Level = "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
 
 export const LEVELS: Level[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
-/** [Spanish, Arabic meaning, optional note]. Pronunciation is derived from the spelling. */
-export type VocabRow = [es: string, ar: string, note?: string, pron?: string];
+export type Lang = "es" | "de" | "fr";
+
+export const LANGS: { id: Lang; name: string; nameAr: string; adjectiveAr: string }[] = [
+  { id: "es", name: "Español", nameAr: "الإسبانية", adjectiveAr: "الإسبانية" },
+  { id: "de", name: "Deutsch", nameAr: "الألمانية", adjectiveAr: "الألمانية" },
+  { id: "fr", name: "Français", nameAr: "الفرنسية", adjectiveAr: "الفرنسية" },
+];
+
+export function langMeta(lang: Lang = "es") {
+  return LANGS.find((l) => l.id === lang) ?? LANGS[0];
+}
+
+/** [target-language form, Arabic meaning, optional note, optional Arabic-letter pronunciation]. */
+export type VocabRow = [term: string, ar: string, note?: string, pron?: string];
 
 export type VocabGroup = { title: string; rows: VocabRow[] };
 
@@ -18,7 +30,7 @@ export type Exercise = { title: string; intro?: string; items: QuizItem[] };
 export type Unit = {
   id: string;
   level: Level;
-  /** Spanish title, shown LTR. */
+  /** Title in the language being taught, shown LTR. */
   es: string;
   /** Arabic title. */
   title: string;
@@ -31,4 +43,10 @@ export type Unit = {
   dialogue?: { title: string; lines: DialogueLine[] };
   exercises: Exercise[];
   summary: string[];
+  /** Defaults to Spanish so existing units keep their IDs and shape. */
+  lang?: Lang;
 };
+
+export function unitLang(unit: { lang?: Lang }): Lang {
+  return unit.lang ?? "es";
+}

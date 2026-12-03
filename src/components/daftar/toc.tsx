@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Check } from "lucide-react";
-import { groups, pageById, unitAnchors, unitStats } from "@/lib/curriculum";
+import { groups, groupLang, langMeta, pageById, unitAnchors, unitStats } from "@/lib/curriculum";
+import { Flag } from "./flags";
 import { useDaftar } from "./store";
 
 export function TocView() {
@@ -8,15 +9,23 @@ export function TocView() {
   return (
     <div>
       <header className="stagger relative overflow-hidden rounded-3xl border border-line bg-sheet px-5 py-7 shadow-sm sm:px-8">
-        <p className="font-latin text-sm font-semibold tracking-wide text-terra">Índice</p>
+        <p className="font-latin text-sm font-semibold tracking-wide text-terra">
+          Índice · Inhalt · Sommaire
+        </p>
         <h1 className="mt-1 font-display text-3xl font-semibold sm:text-4xl">الفهرس الكامل</h1>
         <p className="mt-2 text-lg text-muted">
-          كل الوحدات والمراجع، مع الوصول المباشر إلى كل قسم.
+          الإسبانية والألمانية والفرنسية، من A1 إلى C2، مع الوصول المباشر إلى كل قسم.
         </p>
       </header>
       <div className="mt-8 flex flex-col gap-10">
-        {groups.map((g) => (
+        {groups.map((g, i) => (
           <section key={g.id} aria-labelledby={`toc-${g.id}`}>
+            {groupLang(g) !== (i > 0 ? groupLang(groups[i - 1]!) : undefined) ? (
+              <p className="mb-3 flex items-center gap-2 font-display text-lg font-semibold text-terra">
+                <Flag lang={groupLang(g)} title={langMeta(groupLang(g)).name} />
+                {langMeta(groupLang(g)).nameAr}
+              </p>
+            ) : null}
             <h2
               id={`toc-${g.id}`}
               className="flex items-center gap-3 font-display text-2xl font-semibold"

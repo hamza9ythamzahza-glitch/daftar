@@ -1,8 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2732 2732">
   <rect width="2732" height="2732" fill="#1C1814"/>
   <g transform="translate(1366 1366) scale(22) translate(-16 -16)">
-    <rect x="7" y="6" width="18" height="20" rx="1.5" fill="#F6F1E8"/>
-    <rect x="15" y="6" width="2" height="20" fill="#1C1814"/>
-    <path d="M20 6h4.2v8.6L22.1 13 20 14.6V6z" fill="#C23B22"/>
+
+  <defs>
+    <clipPath id="df-es"><rect x="2.5" y="7" width="8.5" height="18" rx="1.2"/></clipPath>
+    <clipPath id="df-de"><rect x="11.75" y="7" width="8.5" height="18" rx="1.2"/></clipPath>
+    <clipPath id="df-fr"><rect x="21" y="7" width="8.5" height="18" rx="1.2"/></clipPath>
+  </defs>
+  <g clip-path="url(#df-es)">
+    <rect x="2.5" y="7" width="8.5" height="18" fill="#AA151B"/>
+    <rect x="2.5" y="11.5" width="8.5" height="9" fill="#F1BF00"/>
+  </g>
+  <g clip-path="url(#df-de)">
+    <rect x="11.75" y="7" width="8.5" height="6" fill="#000000"/>
+    <rect x="11.75" y="13" width="8.5" height="6" fill="#DD0000"/>
+    <rect x="11.75" y="19" width="8.5" height="6" fill="#FFCE00"/>
+  </g>
+  <g clip-path="url(#df-fr)">
+    <rect x="21" y="7" width="2.8333" height="18" fill="#002395"/>
+    <rect x="23.8333" y="7" width="2.8333" height="18" fill="#FFFFFF"/>
+    <rect x="26.6666" y="7" width="2.8334" height="18" fill="#ED2939"/>
+  </g>
+
   </g>
 </svg>

@@ -10,7 +10,8 @@ import {
   type Page,
   type Unit,
 } from "@/lib/curriculum";
-import { BlockView, Mixed, Quiz, VocabTable } from "./blocks";
+import { BlockView, LangProvider, Mixed, Quiz, VocabTable } from "./blocks";
+import { unitLang, type Lang } from "@/lib/curriculum/types";
 import { levelTone } from "./tone";
 import { useDaftar } from "./store";
 
@@ -31,12 +32,19 @@ export function PageView({ page }: { page: Page }) {
     if (el) requestAnimationFrame(() => el.scrollIntoView({ block: "start" }));
   }, [hash, page.id]);
 
+  const lang: Lang = page.kind === "unit" ? unitLang(page.unit) : (groupOf(page)?.lang ?? "es");
   return (
-    <article>
-      {page.kind === "unit" ? <UnitView page={page} unit={page.unit} /> : <GuideView page={page} />}
-      <DoneToggle id={page.id} />
-      <Pager id={page.id} />
-    </article>
+    <LangProvider lang={lang}>
+      <article>
+        {page.kind === "unit" ? (
+          <UnitView page={page} unit={page.unit} />
+        ) : (
+          <GuideView page={page} />
+        )}
+        <DoneToggle id={page.id} />
+        <Pager id={page.id} />
+      </article>
+    </LangProvider>
   );
 }
 
@@ -47,6 +55,7 @@ function Hero({
   es,
   sub,
   lede,
+  lang = "es",
   children,
 }: {
   badge: string;
@@ -55,6 +64,7 @@ function Hero({
   es?: string;
   sub?: string;
   lede: string;
+  lang?: Lang;
   children?: ReactNode;
 }) {
   return (
@@ -75,7 +85,7 @@ function Hero({
         {title}
       </h1>
       {es ? (
-        <p dir="ltr" lang="es" className="mt-1 text-start font-latin-display text-xl text-muted">
+        <p dir="ltr" lang={lang} className="mt-1 text-start font-latin-display text-xl text-muted">
           {es}
         </p>
       ) : null}
@@ -120,6 +130,7 @@ function UnitView({ page, unit }: { page: Extract<Page, { kind: "unit" }>; unit:
         kicker={`الوحدة ${page.num}`}
         title={unit.title}
         es={unit.es}
+        lang={unitLang(unit)}
         lede={unit.lede}
       >
         <ul className="mt-5 flex flex-wrap gap-2 text-sm">
@@ -266,6 +277,7 @@ function GuideView({ page }: { page: Extract<Page, { kind: "guide" }> }) {
         kicker={s.kicker}
         title={page.title}
         es={page.es}
+        lang={group?.lang ?? "es"}
         sub={page.title === s.title ? undefined : s.title}
         lede={s.lede}
       />

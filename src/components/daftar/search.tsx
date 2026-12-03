@@ -89,7 +89,7 @@ function Palette({ onClose }: { onClose: () => void }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={onKey}
-            placeholder="ابحث عن كلمة إسبانية أو عربية أو درس…"
+            placeholder="ابحث عن كلمة بالعربية أو الإسبانية أو الألمانية أو الفرنسية…"
             className="h-14 w-full bg-transparent text-lg text-ink outline-none placeholder:text-muted"
             aria-label="نص البحث"
           />
@@ -124,7 +124,9 @@ function Palette({ onClose }: { onClose: () => void }) {
               <SearchX className="size-7" />
             </span>
             <p className="empty-title">لا نتائج لـ «{query}»</p>
-            <p className="max-w-xs text-sm">جرّب كلمة أقصر، أو اكتبها بالعربية أو بالإسبانية.</p>
+            <p className="max-w-xs text-sm">
+              جرّب كلمة أقصر، أو اكتبها بالعربية أو بإحدى اللغات الثلاث.
+            </p>
           </div>
         ) : (
           <ul ref={list} className="overflow-y-auto py-2" role="listbox">

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="7" fill="#1C1814"/>
+
+  <defs>
+    <clipPath id="df-es"><rect x="2.5" y="7" width="8.5" height="18" rx="1.2"/></clipPath>
+    <clipPath id="df-de"><rect x="11.75" y="7" width="8.5" height="18" rx="1.2"/></clipPath>
+    <clipPath id="df-fr"><rect x="21" y="7" width="8.5" height="18" rx="1.2"/></clipPath>
+  </defs>
+  <g clip-path="url(#df-es)">
+    <rect x="2.5" y="7" width="8.5" height="18" fill="#AA151B"/>
+    <rect x="2.5" y="11.5" width="8.5" height="9" fill="#F1BF00"/>
+  </g>
+  <g clip-path="url(#df-de)">
+    <rect x="11.75" y="7" width="8.5" height="6" fill="#000000"/>
+    <rect x="11.75" y="13" width="8.5" height="6" fill="#DD0000"/>
+    <rect x="11.75" y="19" width="8.5" height="6" fill="#FFCE00"/>
+  </g>
+  <g clip-path="url(#df-fr)">
+    <rect x="21" y="7" width="2.8333" height="18" fill="#002395"/>
+    <rect x="23.8333" y="7" width="2.8333" height="18" fill="#FFFFFF"/>
+    <rect x="26.6666" y="7" width="2.8334" height="18" fill="#ED2939"/>
+  </g>
+
+</svg>

@@ -2,17 +2,22 @@ import { sections as legacySections, type Block, type Section } from "../notes";
 import { arabicPron } from "./pron";
 import { falseFriends, phrasebook, readings } from "./references";
 import { tasrif } from "./tasrif";
-import type { Level, Unit } from "./types";
+import type { Lang, Level, Unit } from "./types";
+import { unitLang } from "./types";
 import { unitsA1 } from "./units-a1";
 import { unitsA2 } from "./units-a2";
 import { unitsB1 } from "./units-b1";
 import { unitsB2 } from "./units-b2";
 import { unitsC1 } from "./units-c1";
 import { unitsC2 } from "./units-c2";
+import { unitsDe } from "./units-de";
+import { unitsFr } from "./units-fr";
+import { deGuides } from "./guides-de";
+import { frGuides } from "./guides-fr";
 import { reviewB2, reviewC1, reviewC2 } from "./reviews-upper";
 
-export type { Level, Unit } from "./types";
-export { LEVELS } from "./types";
+export type { Level, Unit, Lang } from "./types";
+export { LEVELS, LANGS, langMeta, unitLang } from "./types";
 export { arabicPron };
 
 export const units: Unit[] = [
@@ -22,11 +27,30 @@ export const units: Unit[] = [
   ...unitsB2,
   ...unitsC1,
   ...unitsC2,
+  ...unitsDe,
+  ...unitsFr,
 ];
 
 export type Page =
-  | { kind: "unit"; id: string; num: number; unit: Unit; title: string; es: string; group: string }
-  | { kind: "guide"; id: string; section: Section; title: string; es: string; group: string };
+  | {
+      kind: "unit";
+      id: string;
+      num: number;
+      unit: Unit;
+      title: string;
+      es: string;
+      group: string;
+      lang: Lang;
+    }
+  | {
+      kind: "guide";
+      id: string;
+      section: Section;
+      title: string;
+      es: string;
+      group: string;
+      lang: Lang;
+    };
 
 export type Group = {
   id: string;
@@ -35,23 +59,40 @@ export type Group = {
   blurb: string;
   level?: Level;
   ids: string[];
+  /** Defaults to Spanish for the original course groups. */
+  lang?: Lang;
 };
 
+export function groupLang(group: Group): Lang {
+  return group.lang ?? "es";
+}
+
 const guideById = new Map<string, Section>(
-  [...legacySections, reviewB2, reviewC1, reviewC2, tasrif, phrasebook, falseFriends, readings].map(
-    (s) => [s.id, s],
-  ),
+  [
+    ...legacySections,
+    reviewB2,
+    reviewC1,
+    reviewC2,
+    tasrif,
+    phrasebook,
+    falseFriends,
+    readings,
+    ...deGuides,
+    ...frGuides,
+  ].map((s) => [s.id, s]),
 );
 
 export const groups: Group[] = [
   {
     id: "start",
+    lang: "es",
     label: "ابدأ هنا",
     blurb: "الطريق من الصفر إلى C2، والنطق، وبرنامج يومي.",
     ids: ["tariq", "nutq", "program"],
   },
   {
     id: "a1",
+    lang: "es",
     label: "المستوى A1",
     blurb: "التحية، الأرقام، الوقت، العائلة، الوصف، البيت، الطعام، الروتين.",
     level: "A1",
@@ -59,6 +100,7 @@ export const groups: Group[] = [
   },
   {
     id: "a2",
+    lang: "es",
     label: "المستوى A2",
     blurb: "التسوق، السفر، الاتجاهات، الطقس، الهوايات، الصحة، الماضي التام.",
     level: "A2",
@@ -66,6 +108,7 @@ export const groups: Group[] = [
   },
   {
     id: "b1",
+    lang: "es",
     label: "المستوى B1",
     blurb: "الذكريات، العمل، المستقبل، الرأي، النصائح، الحكايات.",
     level: "B1",
@@ -73,6 +116,7 @@ export const groups: Group[] = [
   },
   {
     id: "b2",
+    lang: "es",
     label: "المستوى B2",
     blurb: "subjuntivo بكل استعمالاته، الشرط، المبني للمجهول، أدوات الربط، نقل الكلام.",
     level: "B2",
@@ -80,6 +124,7 @@ export const groups: Group[] = [
   },
   {
     id: "c1",
+    lang: "es",
     label: "المستوى C1",
     blurb: "مستويات اللغة، الفروق الدقيقة، التعابير الاصطلاحية، الجمل المركّبة، الكتابة الرسمية.",
     level: "C1",
@@ -87,6 +132,7 @@ export const groups: Group[] = [
   },
   {
     id: "c2",
+    lang: "es",
     label: "المستوى C2",
     blurb: "الأساليب الأدبية، لهجات الإسبانية، الأمثال، الدقة في المفردات والقواعد.",
     level: "C2",
@@ -94,21 +140,134 @@ export const groups: Group[] = [
   },
   {
     id: "ref",
+    lang: "es",
     label: "المراجع",
     blurb: "جداول التصريف، قائمة الأفعال، العبارات الجاهزة، الكلمات الخادعة.",
     ids: ["tasrif", "af3al", "ibarat", "khada3"],
   },
   {
     id: "practice",
+    lang: "es",
     label: "القراءة والتدريب",
     blurb: "نصوص مع الترجمة، كلمات، جمل، حوارات، وتمارين مراجعة.",
     ids: ["qiraa", "nusus", "kalimat", "jomal", "hiwar", "tamarin"],
   },
   {
     id: "exam",
+    lang: "es",
     label: "الامتحان والمصادر",
     blurb: "اعرف هل أتممت المستوى، وأين تكمل.",
     ids: ["imtihan", "masadir"],
+  },
+  {
+    id: "de-start",
+    lang: "de",
+    label: "ابدأ الألمانية",
+    blurb: "الطريق من A1 إلى C2، ودليل النطق.",
+    ids: ["de-tariq", "de-nutq"],
+  },
+  {
+    id: "de-a1",
+    lang: "de",
+    label: "الألمانية A1",
+    blurb: "التحية، التعارف، sein و haben، الأدوات، وترتيب الفعل.",
+    level: "A1",
+    ids: ["de-a1"],
+  },
+  {
+    id: "de-a2",
+    lang: "de",
+    label: "الألمانية A2",
+    blurb: "التسوق، السفر، Perfekt، الأفعال المنفصلة و modal.",
+    level: "A2",
+    ids: ["de-a2"],
+  },
+  {
+    id: "de-b1",
+    lang: "de",
+    label: "الألمانية B1",
+    blurb: "الرواية، الرأي، als و wenn، والجمل النسبية.",
+    level: "B1",
+    ids: ["de-b1"],
+  },
+  {
+    id: "de-b2",
+    lang: "de",
+    label: "الألمانية B2",
+    blurb: "Plusquamperfekt، المبني للمجهول، الربط، ومركبات da-.",
+    level: "B2",
+    ids: ["de-b2"],
+  },
+  {
+    id: "de-c1",
+    lang: "de",
+    label: "الألمانية C1",
+    blurb: "الأسلوب، التسمية الاسمية، وشرط الماضي.",
+    level: "C1",
+    ids: ["de-c1"],
+  },
+  {
+    id: "de-c2",
+    lang: "de",
+    label: "الألمانية C2",
+    blurb: "الدقة المعجمية، المقام، وتعابير ثابتة.",
+    level: "C2",
+    ids: ["de-c2"],
+  },
+  {
+    id: "fr-start",
+    lang: "fr",
+    label: "ابدأ الفرنسية",
+    blurb: "الطريق من A1 إلى C2، ودليل النطق.",
+    ids: ["fr-tariq", "fr-nutq"],
+  },
+  {
+    id: "fr-a1",
+    lang: "fr",
+    label: "الفرنسية A1",
+    blurb: "التحية، التعارف، être و avoir، والأدوات.",
+    level: "A1",
+    ids: ["fr-a1"],
+  },
+  {
+    id: "fr-a2",
+    lang: "fr",
+    label: "الفرنسية A2",
+    blurb: "الحياة اليومية، passé composé، و futur proche.",
+    level: "A2",
+    ids: ["fr-a2"],
+  },
+  {
+    id: "fr-b1",
+    lang: "fr",
+    label: "الفرنسية B1",
+    blurb: "imparfait و passé composé، الشرط، والصلة، و subjonctif.",
+    level: "B1",
+    ids: ["fr-b1"],
+  },
+  {
+    id: "fr-b2",
+    lang: "fr",
+    label: "الفرنسية B2",
+    blurb: "الحجاج، plus-que-parfait، وتوسيع subjonctif.",
+    level: "B2",
+    ids: ["fr-b2"],
+  },
+  {
+    id: "fr-c1",
+    lang: "fr",
+    label: "الفرنسية C1",
+    blurb: "المقام، الكتابة الرسمية، والصياغة الدقيقة.",
+    level: "C1",
+    ids: ["fr-c1"],
+  },
+  {
+    id: "fr-c2",
+    lang: "fr",
+    label: "الفرنسية C2",
+    blurb: "الدقة المعجمية وتنوّع الفرنسية.",
+    level: "C2",
+    ids: ["fr-c2"],
   },
 ];
 
@@ -135,17 +294,32 @@ const GUIDE_NAMES: Record<string, [title: string, es: string]> = {
   tamarin: ["تمارين مراجعة", "Ejercicios de repaso"],
   imtihan: ["هل أتممت المستوى؟", "Autoevaluación"],
   masadir: ["المصادر", "Recursos"],
+  "de-tariq": ["الألمانية من A1 إلى C2", "Der Weg"],
+  "de-nutq": ["نطق الألمانية", "Aussprache"],
+  "fr-tariq": ["الفرنسية من A1 إلى C2", "Le chemin"],
+  "fr-nutq": ["نطق الفرنسية", "Prononciation"],
 };
 
 function buildPages(): Page[] {
   const out: Page[] = [];
-  let num = 0;
+  const nums: Record<Lang, number> = { es: 0, de: 0, fr: 0 };
   for (const group of groups) {
+    const lang = groupLang(group);
     for (const id of group.ids) {
       const unit = units.find((u) => u.id === id);
       if (unit) {
-        num += 1;
-        out.push({ kind: "unit", id, num, unit, title: unit.title, es: unit.es, group: group.id });
+        const unitL = unitLang(unit);
+        nums[unitL] += 1;
+        out.push({
+          kind: "unit",
+          id,
+          num: nums[unitL],
+          unit,
+          title: unit.title,
+          es: unit.es,
+          group: group.id,
+          lang: unitL,
+        });
         continue;
       }
       const section = guideById.get(id);
@@ -157,6 +331,7 @@ function buildPages(): Page[] {
         title: GUIDE_NAMES[id]?.[0] ?? section.title,
         es: GUIDE_NAMES[id]?.[1] ?? section.kicker,
         group: group.id,
+        lang,
       });
     }
   }

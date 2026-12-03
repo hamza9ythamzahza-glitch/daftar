@@ -17,7 +17,8 @@ import {
 import { CLOUD_ENABLED } from "@/lib/cloud/config";
 import { installGlobalErrorLogging } from "@/lib/cloud/log";
 import { startCloud, useCloud } from "@/lib/cloud/sync";
-import { groups, pageById, pages } from "@/lib/curriculum";
+import { groups, groupLang, langMeta, pageById, pages } from "@/lib/curriculum";
+import { Flag } from "./flags";
 import { useDaftar } from "./store";
 import { SearchPalette } from "./search";
 
@@ -66,7 +67,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         </button>
         <Link to="/" className="min-w-0 flex-1 px-1">
           <span className="block font-latin text-lg leading-none font-semibold">Daftar</span>
-          <span className="block truncate text-xs text-on-ink/70">دفتر الإسبانية من A1 إلى C2</span>
+          <span className="block truncate text-xs text-on-ink/70">
+            الإسبانية · الألمانية · الفرنسية · من A1 إلى C2
+          </span>
         </Link>
         <button
           type="button"
@@ -115,11 +118,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         <aside className="sticky top-0 hidden h-screen flex-col bg-night text-on-ink lg:flex">
           <Link to="/" className="block px-5 pt-7 pb-4">
             <span className="block font-latin text-xs tracking-[0.2em] text-saffron uppercase">
-              Español · العربية
+              Español · Deutsch · Français
             </span>
             <span className="block font-latin text-4xl leading-none font-semibold">Daftar</span>
             <span className="mt-2 block text-sm text-on-ink/70">
-              دفتر الإسبانية من الصفر إلى C2
+              دفتر الإسبانية والألمانية والفرنسية من A1 إلى C2
             </span>
           </Link>
           <div className="px-5 pb-3">
@@ -129,7 +132,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               className="flex w-full items-center gap-2 rounded-xl border border-on-ink/15 bg-white/5 px-3 py-2 text-sm text-on-ink/70 hover:bg-white/10"
             >
               <Search className="size-4" />
-              <span className="flex-1 text-start">ابحث عن كلمة أو درس</span>
+              <span className="flex-1 text-start">ابحث عن كلمة أو درس في اللغات الثلاث</span>
               <kbd className="rounded border border-on-ink/20 px-1.5 font-latin text-[0.7rem]">
                 /
               </kbd>
@@ -287,8 +290,14 @@ function SideNav() {
   const done = useDaftar((s) => s.done);
   return (
     <nav className="flex flex-1 flex-col gap-5 overflow-y-auto px-3 pb-6" aria-label="الدروس">
-      {groups.map((group) => (
+      {groups.map((group, i) => (
         <div key={group.id}>
+          {groupLang(group) !== (i > 0 ? groupLang(groups[i - 1]!) : undefined) ? (
+            <p className="flex items-center gap-2 px-3 pt-1 pb-2 text-sm font-semibold text-on-ink/80">
+              <Flag lang={groupLang(group)} title={langMeta(groupLang(group)).name} />
+              {langMeta(groupLang(group)).nameAr}
+            </p>
+          ) : null}
           <p className="px-3 pb-1.5 text-xs font-semibold tracking-wide text-on-ink/45">
             {group.label}
           </p>

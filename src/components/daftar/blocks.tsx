@@ -1,8 +1,18 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import type { Block, QuizItem } from "@/lib/notes";
 import { arabicPron } from "@/lib/curriculum";
-import type { VocabRow } from "@/lib/curriculum/types";
+import { langMeta, type Lang, type VocabRow } from "@/lib/curriculum/types";
+
+const LangContext = createContext<Lang>("es");
+
+export function LangProvider({ lang, children }: { lang: Lang; children: ReactNode }) {
+  return <LangContext.Provider value={lang}>{children}</LangContext.Provider>;
+}
+
+function usePageLang(): Lang {
+  return useContext(LangContext);
+}
 import {
   PERSONS,
   PERSONS_AR,
@@ -130,6 +140,7 @@ export function BlockView({ block }: { block: Block }) {
   const hideAr = useDaftar((s) => s.hideAr);
   const done = useDaftar((s) => s.checks);
   const onToggle = useDaftar((s) => s.toggleCheck);
+  const lang = usePageLang();
   if (block.type === "p")
     return (
       <p className="text-lg leading-loose">
@@ -204,7 +215,11 @@ export function BlockView({ block }: { block: Block }) {
             key={item.es}
             className="grid gap-1 border-b border-line px-4 py-3 last:border-b-0 sm:grid-cols-2 sm:items-baseline sm:gap-6"
           >
-            <span dir="ltr" className="text-start font-latin-display text-xl leading-snug italic">
+            <span
+              dir="ltr"
+              lang={lang}
+              className="text-start font-latin-display text-xl leading-snug italic"
+            >
               {item.es}
             </span>
             {hideAr ? null : (
@@ -305,7 +320,7 @@ export function BlockView({ block }: { block: Block }) {
               key={item.es}
               className="grid gap-1 border-b border-line px-4 py-2.5 last:border-b-0 sm:grid-cols-2 sm:items-baseline sm:gap-6"
             >
-              <span dir="ltr" className="text-start font-latin font-semibold">
+              <span dir="ltr" lang={lang} className="text-start font-latin font-semibold">
                 {item.es}
               </span>
               {hideAr ? null : (
@@ -337,7 +352,11 @@ export function BlockView({ block }: { block: Block }) {
                 }`}
               >
                 <p className="font-latin text-xs font-bold text-terra">{line.who}</p>
-                <p dir="ltr" className="text-start font-latin-display text-lg leading-snug italic">
+                <p
+                  dir="ltr"
+                  lang={lang}
+                  className="text-start font-latin-display text-lg leading-snug italic"
+                >
                   {line.es}
                 </p>
                 {hideAr ? null : <p className="text-sm text-muted">{line.ar}</p>}
@@ -409,6 +428,7 @@ export function BlockView({ block }: { block: Block }) {
 
 export function VocabTable({ title, rows }: { title: string; rows: VocabRow[] }) {
   const hideAr = useDaftar((s) => s.hideAr);
+  const lang = usePageLang();
   const [shown, setShown] = useState<Record<number, boolean>>({});
   return (
     <figure className="overflow-hidden rounded-2xl border border-line bg-sheet shadow-sm">
@@ -420,7 +440,7 @@ export function VocabTable({ title, rows }: { title: string; rows: VocabRow[] })
         className="hidden grid-cols-[minmax(0,1.15fr)_minmax(0,0.95fr)_minmax(0,1.2fr)] gap-4 border-b border-line px-4 py-1.5 text-xs font-semibold text-muted sm:grid"
         aria-hidden
       >
-        <span>الإسبانية</span>
+        <span>{langMeta(lang).adjectiveAr}</span>
         <span>النطق التقريبي</span>
         <span>المعنى</span>
       </div>
@@ -434,13 +454,13 @@ export function VocabTable({ title, rows }: { title: string; rows: VocabRow[] })
             >
               <span
                 dir="ltr"
-                lang="es"
+                lang={lang}
                 className="text-start font-latin text-[1.05rem] font-semibold"
               >
                 {es}
               </span>
               <span className="text-end text-sm text-muted sm:text-start sm:text-base" lang="ar">
-                {pron ?? arabicPron(es)}
+                {pron ?? (lang === "es" ? arabicPron(es) : "—")}
               </span>
               <span className="col-span-2 sm:col-span-1">
                 {hidden ? (
