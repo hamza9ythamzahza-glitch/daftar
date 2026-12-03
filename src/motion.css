@@ -1,17 +1,11 @@
 /*
- * Motion options (demo): three distinct intro + in-app animation styles,
- * chosen with ?motion=a|b|c (see the inline script in src/routes/__root.tsx).
- * Colours and fonts are NOT touched here — only movement.
+ * Intro D and the matching soft in-app fades.
  *
- *   a  Calm       ring draws, name fades in; in-app: soft fades only
- *   b  Notebook   ruled page, name "written" left to right, page flip out;
- *                 in-app: gentle slide-up cards, horizontal (RTL-aware) page slide
- *   c  Bold       terra panel sweep, letters rise through a mask; in-app: snappy
- *                 spring press, quick fade-through pages
- *   d  Drop       letters fall one by one, then the app icon; in-app: same soft fades as A (default)
+ * Letters drop one by one, then the app icon; in-app movement is opacity-only
+ * fades (no page slides or spring press). Colours and fonts are not touched
+ * here — only movement.
  *
- * Rules: transform/opacity everywhere; clip-path and stroke-dashoffset only
- * inside the ≤1.5 s intro; everything is under prefers-reduced-motion:
+ * Rules: transform/opacity only; everything is under prefers-reduced-motion:
  * no-preference (and the intro is not rendered at all under reduce).
  */
 
@@ -32,183 +26,11 @@
   color: var(--color-on-ink);
   background-color: var(--color-night);
 }
-.intro-hint {
-  position: absolute;
-  bottom: 2rem;
-  margin: 0;
-  font-size: 0.8rem;
-  color: color-mix(in srgb, currentColor 45%, transparent);
-}
 .intro-splash.is-leaving {
   pointer-events: none;
 }
 
-/* A — Calm */
-.ia-stack {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.ia-mark {
-  width: 4rem;
-  height: 4rem;
-  fill: none;
-  stroke: var(--color-saffron);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-}
-.ia-ring,
-.ia-line {
-  stroke-dasharray: 1;
-}
-.ia-ring {
-  transform: rotate(-90deg);
-  transform-origin: 50% 50%;
-}
-.ia-name {
-  margin: 1.1rem 0 0;
-  font-size: clamp(2.6rem, 12vw, 3.8rem);
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.02em;
-}
-.ia-tag {
-  margin: 0.8rem 0 0;
-  font-family: var(--font-display);
-  font-size: 1.05rem;
-  font-weight: 400;
-  color: color-mix(in srgb, var(--color-on-ink) 68%, transparent);
-}
-
-/* B — Notebook */
-.intro-b {
-  background-color: var(--color-paper);
-  color: var(--color-ink);
-  perspective: 1100px;
-}
-.ib-page {
-  position: absolute;
-  inset: 0;
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent 2.15rem,
-    color-mix(in srgb, var(--color-line) 85%, transparent) 2.15rem,
-    color-mix(in srgb, var(--color-line) 85%, transparent) calc(2.15rem + 1px)
-  );
-  background-position: 0 1.2rem;
-}
-.ib-margin {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 2.25rem;
-  width: 2px;
-  background: color-mix(in srgb, var(--color-terra) 55%, transparent);
-  transform-origin: top;
-}
-.ib-body {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding-inline: 3.5rem 1.5rem;
-}
-.ib-name {
-  margin: 0;
-  font-size: clamp(3rem, 15vw, 4.6rem);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  color: var(--color-ink);
-}
-.ib-pen {
-  width: min(15rem, 62vw);
-  height: 1rem;
-  margin-top: 0.15rem;
-  fill: none;
-  stroke: var(--color-terra);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-}
-.ib-pen path {
-  stroke-dasharray: 1;
-}
-.ib-tag {
-  margin: 0.9rem 0 0;
-  font-family: var(--font-display);
-  font-size: 1.05rem;
-  color: var(--color-muted);
-}
-
-/* C — Bold */
-.ic-sweep {
-  position: absolute;
-  inset: 0;
-  background: var(--color-terra);
-  transform-origin: right;
-}
-[dir="ltr"] .ic-sweep {
-  transform-origin: left;
-}
-.ic-stack {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  color: var(--color-on-terra);
-}
-.ic-name {
-  display: flex;
-  margin: 0;
-  font-size: clamp(3.2rem, 17vw, 5.4rem);
-  font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-}
-.ic-l {
-  display: inline-block;
-  overflow: hidden;
-  padding-block: 0.05em;
-}
-.ic-l > span {
-  display: inline-block;
-}
-.ic-ar {
-  margin: 0.1rem 0 0;
-  overflow: hidden;
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 10vw, 3rem);
-  font-weight: 600;
-  line-height: 1.4;
-}
-.ic-ar > span {
-  display: inline-block;
-}
-.ic-rule {
-  display: block;
-  width: 5.5rem;
-  height: 3px;
-  margin-top: 0.4rem;
-  border-radius: 2px;
-  background: var(--color-on-terra);
-  transform-origin: right;
-}
-[dir="ltr"] .ic-rule {
-  transform-origin: left;
-}
-.ic-tag {
-  margin: 0.9rem 0 0;
-  font-family: var(--font-display);
-  font-size: 1rem;
-  color: color-mix(in srgb, var(--color-on-terra) 85%, transparent);
-}
-.intro-c .intro-hint {
-  color: color-mix(in srgb, var(--color-on-terra) 60%, transparent);
-}
-
-/* D — Drop: letters fall, then the existing favicon (notebook mark) */
+/* D — Drop: letters fall, then the existing favicon (language mark) */
 .id-stack {
   display: flex;
   flex-direction: column;
@@ -235,152 +57,6 @@
 /* ---------- motion (everything below needs motion allowed) ---------- */
 
 @media (prefers-reduced-motion: no-preference) {
-  /* ===== intro A ===== */
-  @keyframes ia-draw {
-    from {
-      stroke-dashoffset: 1;
-    }
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-  @keyframes ia-in {
-    from {
-      opacity: 0;
-      transform: scale(0.96);
-    }
-  }
-  @keyframes ia-fade {
-    from {
-      opacity: 0;
-    }
-  }
-  .intro-a {
-    animation: ia-fade 0.2s ease both;
-    transition: opacity 0.28s ease;
-  }
-  .intro-a.is-leaving {
-    opacity: 0;
-  }
-  .ia-ring {
-    animation: ia-draw 0.7s cubic-bezier(0.65, 0, 0.35, 1) 0.05s both;
-  }
-  .ia-line {
-    animation: ia-draw 0.45s ease-out 0.55s both;
-  }
-  .ia-name {
-    animation: ia-in 0.55s var(--ease-out-expo) 0.35s both;
-  }
-  .ia-tag {
-    animation: ia-fade 0.5s ease 0.6s both;
-  }
-  .intro-a .intro-hint {
-    animation: ia-fade 0.4s ease 0.7s both;
-  }
-
-  /* ===== intro B ===== */
-  @keyframes ib-margin {
-    from {
-      transform: scaleY(0);
-    }
-  }
-  @keyframes ib-write {
-    from {
-      clip-path: inset(0 100% 0 0);
-    }
-    to {
-      clip-path: inset(0 -0.1em 0 0);
-    }
-  }
-  @keyframes ib-pen {
-    from {
-      stroke-dashoffset: 1;
-    }
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-  @keyframes ib-up {
-    from {
-      opacity: 0;
-      transform: translateY(8px);
-    }
-  }
-  .intro-b {
-    animation: ia-fade 0.18s ease both;
-    transition:
-      transform 0.28s cubic-bezier(0.55, 0, 0.8, 0.4),
-      opacity 0.28s ease;
-    transform-origin: right center;
-  }
-  [dir="ltr"] .intro-b {
-    transform-origin: left center;
-  }
-  .intro-b.is-leaving {
-    transform: rotateY(62deg);
-    opacity: 0;
-  }
-  [dir="ltr"] .intro-b.is-leaving {
-    transform: rotateY(-62deg);
-  }
-  .ib-margin {
-    animation: ib-margin 0.5s var(--ease-out-expo) 0.05s both;
-  }
-  .ib-name span {
-    display: inline-block;
-    animation: ib-write 0.7s cubic-bezier(0.5, 0, 0.2, 1) 0.25s both;
-  }
-  .ib-pen path {
-    animation: ib-pen 0.4s ease-out 0.85s both;
-  }
-  .ib-tag {
-    animation: ib-up 0.45s var(--ease-out-expo) 0.9s both;
-  }
-  .intro-b .intro-hint {
-    animation: ia-fade 0.4s ease 0.8s both;
-  }
-
-  /* ===== intro C ===== */
-  @keyframes ic-sweep {
-    from {
-      transform: scaleX(0);
-    }
-  }
-  @keyframes ic-letter {
-    from {
-      transform: translateY(105%);
-    }
-  }
-  @keyframes ic-rule {
-    from {
-      transform: scaleX(0);
-    }
-  }
-  .intro-c {
-    transition: transform 0.26s cubic-bezier(0.7, 0, 0.84, 0);
-  }
-  .intro-c.is-leaving {
-    transform: translateY(-100%);
-  }
-  .ic-sweep {
-    animation: ic-sweep 0.38s cubic-bezier(0.76, 0, 0.24, 1) both;
-  }
-  .ic-l > span {
-    animation: ic-letter 0.42s var(--ease-out-expo) calc(0.22s + var(--i, 0) * 0.045s) both;
-  }
-  .ic-ar > span {
-    animation: ic-letter 0.45s var(--ease-out-expo) 0.55s both;
-  }
-  .ic-rule {
-    animation: ic-rule 0.35s var(--ease-out-expo) 0.7s both;
-  }
-  .ic-tag {
-    animation: ia-fade 0.35s ease 0.78s both;
-  }
-  .intro-c .intro-hint {
-    animation: ia-fade 0.3s ease 0.8s both;
-  }
-
   /* ===== intro D ===== */
   @keyframes id-drop {
     from {
@@ -414,189 +90,35 @@
     animation: id-logo 0.7s ease-out 2.15s both;
   }
 
-  /* ===== in-app: A — Calm (soft fades only) ===== */
+  /* ===== in-app: soft fades only (same as the former style D) ===== */
   @keyframes a-fade {
     from {
       opacity: 0;
     }
   }
-  html[data-motion="a"],
-  html[data-motion="d"] .page-enter {
+  .page-enter {
     animation: a-fade 0.28s ease backwards;
   }
-  html[data-motion="a"],
-  html[data-motion="d"] .stagger > *,
-  html[data-motion="a"],
-  html[data-motion="d"] .hero-glow,
-  html[data-motion="a"],
-  html[data-motion="d"] .bar-fill,
-  html[data-motion="a"],
-  html[data-motion="d"] .reveal {
+  .stagger > *,
+  .hero-glow,
+  .bar-fill,
+  .reveal {
     animation: none;
   }
-  html[data-motion="a"],
-  html[data-motion="d"] .anim-drawer,
-  html[data-motion="a"],
-  html[data-motion="d"] .anim-pop,
-  html[data-motion="a"],
-  html[data-motion="d"] .anim-answer,
-  html[data-motion="a"],
-  html[data-motion="d"] .anim-check {
+  .anim-drawer,
+  .anim-pop,
+  .anim-answer,
+  .anim-check {
     animation: a-fade 0.22s ease backwards;
   }
-  html[data-motion="a"],
-  html[data-motion="d"] button:not(:disabled):active,
-  html[data-motion="a"],
-  html[data-motion="d"] .press:active {
+  button:not(:disabled):active,
+  .press:active {
     transform: none;
   }
-  html[data-motion="a"],
-  html[data-motion="d"] .lift:hover {
+  .lift:hover {
     transform: none;
   }
-  html[data-motion="a"],
-  html[data-motion="d"] {
+  html {
     scroll-behavior: auto;
-  }
-
-  /* ===== in-app: B — Notebook (slide-up cards, horizontal page slide) ===== */
-  @keyframes b-page {
-    from {
-      opacity: 0;
-      transform: translateX(var(--b-from, -28px));
-    }
-  }
-  @keyframes b-up {
-    from {
-      opacity: 0;
-      transform: translateY(12px);
-    }
-  }
-  html[data-motion="b"] {
-    --b-from: -28px; /* RTL: the next page arrives from the left, like turning a page */
-  }
-  html[data-motion="b"][dir="ltr"] {
-    --b-from: 28px;
-  }
-  html[data-motion="b"] .page-enter {
-    animation: b-page 0.38s var(--ease-out-expo) backwards;
-  }
-  html[data-motion="b"] .stagger > * {
-    animation: b-up 0.5s var(--ease-out-expo) backwards;
-  }
-  html[data-motion="b"] .stagger > :nth-child(2) {
-    animation-delay: 60ms;
-  }
-  html[data-motion="b"] .stagger > :nth-child(3) {
-    animation-delay: 120ms;
-  }
-  html[data-motion="b"] .stagger > :nth-child(4) {
-    animation-delay: 180ms;
-  }
-  html[data-motion="b"] .stagger > :nth-child(5) {
-    animation-delay: 240ms;
-  }
-  html[data-motion="b"] .stagger > :nth-child(6) {
-    animation-delay: 300ms;
-  }
-  html[data-motion="b"] .hero-glow {
-    animation: none;
-  }
-  html[data-motion="b"] .bar-fill {
-    animation-duration: 1.2s;
-  }
-  html[data-motion="b"] button:not(:disabled):active,
-  html[data-motion="b"] .press:active {
-    transform: scale(0.985);
-  }
-  html[data-motion="b"] .lift:hover {
-    transform: translateY(-1px);
-  }
-  @supports (animation-timeline: view()) {
-    @keyframes b-reveal {
-      from {
-        opacity: 0;
-        transform: translateY(14px);
-      }
-    }
-    html[data-motion="b"] .reveal {
-      animation: b-reveal linear backwards;
-      animation-timeline: view();
-      animation-range: entry 0% entry 30%;
-    }
-  }
-
-  /* ===== in-app: C — Bold (snappy spring, fade-through) ===== */
-  @keyframes c-through {
-    0% {
-      opacity: 0;
-      transform: scale(0.985);
-    }
-    100% {
-      opacity: 1;
-      transform: none;
-    }
-  }
-  @keyframes c-pop {
-    from {
-      opacity: 0;
-      transform: scale(0.94);
-    }
-  }
-  html[data-motion="c"] .page-enter {
-    animation: c-through 0.2s cubic-bezier(0.2, 0, 0, 1) backwards;
-  }
-  html[data-motion="c"] .stagger > *,
-  html[data-motion="c"] .hero-glow {
-    animation: none;
-  }
-  html[data-motion="c"] .stagger > :nth-child(n) {
-    animation: c-pop 0.32s var(--ease-spring) backwards;
-    animation-delay: 0ms;
-  }
-  html[data-motion="c"] .stagger > :nth-child(2) {
-    animation-delay: 30ms;
-  }
-  html[data-motion="c"] .stagger > :nth-child(3) {
-    animation-delay: 60ms;
-  }
-  html[data-motion="c"] .stagger > :nth-child(4) {
-    animation-delay: 90ms;
-  }
-  html[data-motion="c"] .bar-fill {
-    animation-duration: 0.5s;
-    animation-delay: 0.1s;
-  }
-  html[data-motion="c"] .anim-drawer {
-    animation-duration: 0.24s;
-  }
-  html[data-motion="c"] .anim-check {
-    animation-duration: 0.35s;
-  }
-  html[data-motion="c"] button:not(:disabled),
-  html[data-motion="c"] .press,
-  html[data-motion="c"] .lift {
-    transition-timing-function: var(--ease-spring);
-    transition-duration: 0.3s;
-  }
-  html[data-motion="c"] button:not(:disabled):active,
-  html[data-motion="c"] .press:active {
-    transform: scale(0.93);
-  }
-  html[data-motion="c"] .lift:hover {
-    transform: scale(1.02);
-  }
-  @supports (animation-timeline: view()) {
-    @keyframes c-reveal {
-      from {
-        opacity: 0;
-        transform: scale(0.96);
-      }
-    }
-    html[data-motion="c"] .reveal {
-      animation: c-reveal linear backwards;
-      animation-timeline: view();
-      animation-range: entry 0% entry 22%;
-    }
   }
 }

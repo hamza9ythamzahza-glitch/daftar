@@ -6,17 +6,15 @@ import appCss from "../styles.css?url";
 const APP_NAME = "Daftar — دفتر الإسبانية والألمانية والفرنسية";
 
 /**
- * Demo switch for the motion options (?motion=a|b|c|d). Runs before first paint:
- * it only touches sessionStorage (new key `daftar-motion`, and it clears
- * `daftar-intro-seen` so the intro replays for comparison) and puts the choice
- * on <html data-motion>. It also reads the existing theme key (read-only) so the
- * dark class is on before the intro paints. No localStorage writes.
+ * Apply the saved theme before first paint so the intro is not a flash of the
+ * wrong colours. Reads the existing `daftar-theme` key only — no writes, and
+ * no other localStorage keys are touched.
  */
-const MOTION_BOOT = `(function(){try{var d=document.documentElement,k="daftar-motion";var q=new URLSearchParams(location.search).get("motion");if(q&&/^[abcd]$/.test(q)){sessionStorage.setItem(k,q);sessionStorage.removeItem("daftar-intro-seen")}var m=sessionStorage.getItem(k);d.setAttribute("data-motion",/^[abcd]$/.test(m||"")?m:"d");if(localStorage.getItem("daftar-theme")==="dark")d.classList.add("dark")}catch(e){}})();`;
+const THEME_BOOT = `(function(){try{if(localStorage.getItem("daftar-theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}})();`;
 
 export const Route = createRootRoute({
   head: () => ({
-    scripts: [{ children: MOTION_BOOT }],
+    scripts: [{ children: THEME_BOOT }],
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
