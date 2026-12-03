@@ -385,13 +385,13 @@
   @keyframes id-drop {
     from {
       opacity: 0;
-      transform: translateY(-1.25em);
+      transform: translateY(-0.95em);
     }
   }
   @keyframes id-logo {
     from {
       opacity: 0;
-      transform: scale(0.72);
+      transform: scale(0.92);
     }
   }
   @keyframes id-fade {
@@ -400,17 +400,18 @@
     }
   }
   .intro-d {
-    animation: id-fade 0.2s ease both;
-    transition: opacity 0.28s ease;
+    animation: id-fade 0.25s ease both;
+    transition: opacity 0.4s ease;
   }
   .intro-d.is-leaving {
     opacity: 0;
   }
+  /* 160 ms between letters; a soft ease-out settle, not a spring bounce. */
   .id-l {
-    animation: id-drop 0.5s var(--ease-spring) calc(0.04s + var(--i, 0) * 0.09s) both;
+    animation: id-drop 0.7s cubic-bezier(0.22, 0.7, 0.3, 1) calc(0.08s + var(--i, 0) * 0.16s) both;
   }
   .id-logo {
-    animation: id-logo 0.45s var(--ease-spring) 0.72s both;
+    animation: id-logo 0.5s ease-out 1.55s both;
   }
 
   /* ===== in-app: A — Calm (soft fades only) ===== */

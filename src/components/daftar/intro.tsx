@@ -3,9 +3,13 @@ import { useEffect, useState } from "react";
 /** Once-per-session flag. A new key — existing progress keys are left alone. */
 const KEY = "daftar-intro-seen";
 
-/** Total time on screen, including the exit (must stay ≤ 1.5 s). */
-const TOTAL_MS = 1450;
-const EXIT_MS = 280;
+/** On-screen time including the exit. A–C stay ≤ 1.5 s; D is slower (~2.5 s) at Hamza's request. */
+const TIMING = {
+  a: { total: 1450, exit: 280 },
+  b: { total: 1450, exit: 280 },
+  c: { total: 1450, exit: 280 },
+  d: { total: 2550, exit: 400 },
+} as const;
 
 type Phase = "off" | "in" | "out";
 export type MotionStyle = "a" | "b" | "c" | "d";
@@ -66,21 +70,22 @@ export function IntroSplash() {
 
   useEffect(() => {
     if (phase !== "in") return;
+    const { total, exit } = TIMING[style];
     const t = window.setTimeout(() => {
       inflight = "out";
       setPhase("out");
-    }, TOTAL_MS - EXIT_MS);
+    }, total - exit);
     return () => window.clearTimeout(t);
-  }, [phase]);
+  }, [phase, style]);
 
   useEffect(() => {
     if (phase !== "out") return;
     const t = window.setTimeout(() => {
       inflight = "off";
       setPhase("off");
-    }, EXIT_MS);
+    }, TIMING[style].exit);
     return () => window.clearTimeout(t);
-  }, [phase]);
+  }, [phase, style]);
 
   function dismiss() {
     if (phase !== "in") return;
