@@ -81,6 +81,24 @@ const LEVEL_CANDO: { level: Level; title: string; text: string }[] = [
   },
 ];
 
+const HERO_TITLES = [
+  {
+    id: "es" as const,
+    tag: "ES",
+    lines: ["Un cuaderno para tres idiomas,", "del primer hola a un texto pulido"],
+  },
+  {
+    id: "de" as const,
+    tag: "DE",
+    lines: ["Ein Heft für drei Sprachen,", "vom ersten Hallo bis zum ausgefeilten Text"],
+  },
+  {
+    id: "fr" as const,
+    tag: "FR",
+    lines: ["Un cahier pour trois langues,", "du premier bonjour à un texte maîtrisé"],
+  },
+];
+
 const HOW = [
   {
     n: "1",
@@ -121,16 +139,38 @@ export function HomeView() {
           className="hero-glow pointer-events-none absolute -top-24 -left-24 size-72 rounded-full bg-terra/35 blur-3xl"
           aria-hidden
         />
-        <p className="relative font-latin text-xs tracking-[0.22em] text-saffron uppercase">
-          Español · Deutsch · Français
-        </p>
-        <h1 className="relative mt-4 max-w-2xl font-display text-[2.35rem] leading-[1.2] font-semibold sm:text-5xl">
-          دفتر لثلاث لغات، من أول سلام إلى نصّ متقن
-        </h1>
-        <p className="relative mt-5 max-w-xl text-lg leading-relaxed text-on-ink/78">
-          مسار واضح من A1 إلى C2 بالإسبانية والألمانية والفرنسية. في كل درس: مفردات مع النطق، وقواعد
-          بأمثلة، وأخطاء شائعة، وحوار، وتمارين مع أجوبتها.
-        </p>
+        <div className="relative max-w-3xl">
+          <h1 className="flex flex-col gap-4 sm:gap-5">
+            {HERO_TITLES.map((row) => (
+              <span
+                key={row.id}
+                lang={row.id}
+                dir="ltr"
+                className="flex items-start gap-2.5 sm:gap-3"
+              >
+                <span className="mt-[0.4em] flex shrink-0 items-center gap-1.5" aria-hidden>
+                  <span className="inline-flex overflow-hidden rounded-[2px] ring-1 ring-white/35">
+                    <Flag lang={row.id} />
+                  </span>
+                  <span className="font-latin text-[0.62rem] font-semibold tracking-[0.14em] text-saffron uppercase">
+                    {row.tag}
+                  </span>
+                </span>
+                <span className="font-latin-display text-[1.2rem] leading-[1.28] font-semibold text-pretty sm:text-[1.85rem] sm:leading-[1.22] lg:text-[2.25rem]">
+                  {row.lines[0]}{" "}
+                  <span className="block font-medium text-on-ink/92">{row.lines[1]}</span>
+                </span>
+              </span>
+            ))}
+          </h1>
+          <p className="mt-6 font-display text-xl leading-snug font-semibold sm:text-2xl">
+            دفتر لثلاث لغات، <span className="whitespace-nowrap">من أول سلام إلى نصّ متقن</span>
+          </p>
+          <p className="mt-4 text-lg leading-relaxed text-on-ink/78">
+            مسار واضح من A1 إلى C2 بالإسبانية والألمانية والفرنسية. في كل درس: مفردات مع النطق،
+            وقواعد بأمثلة، وأخطاء شائعة، وحوار، وتمارين مع أجوبتها.
+          </p>
+        </div>
         <dl className="relative mt-8 grid max-w-lg grid-cols-3 gap-3">
           {[
             [t.units, "وحدة"],
