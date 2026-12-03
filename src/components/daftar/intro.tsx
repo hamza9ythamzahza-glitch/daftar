@@ -3,17 +3,14 @@ import { useEffect, useState } from "react";
 /** Once-per-session flag. A new key — existing progress keys are left alone. */
 const KEY = "daftar-intro-seen";
 
-/** Total time on screen, including the fade-out (must stay ≤ 1.5 s). */
+/** Total time on screen, including the exit (must stay ≤ 1.5 s). */
 const TOTAL_MS = 1450;
-const FADE_MS = 280;
+const EXIT_MS = 280;
 
 type Phase = "off" | "in" | "out";
+export type MotionStyle = "a" | "b" | "c";
 
-/**
- * Survives React Strict Mode's remount so the splash is not skipped or
- * replayed in development, and survives route changes because this module
- * lives at the root (not inside a per-route AppShell).
- */
+/** Module-level so React Strict Mode's remount and route changes never replay it. */
 let inflight: Phase | "pending" = "pending";
 
 function prefersReducedMotion(): boolean {
@@ -37,12 +34,22 @@ function markSeen() {
   }
 }
 
+/** Demo switch: set by the inline script in <head> from ?motion=a|b|c. */
+function currentStyle(): MotionStyle {
+  const v = document.documentElement.getAttribute("data-motion");
+  return v === "b" || v === "c" ? v : "a";
+}
+
+const TAGLINE = "دفتر الإسبانية من الصفر إلى C2";
+
 export function IntroSplash() {
   const [phase, setPhase] = useState<Phase>(() => (inflight === "pending" ? "off" : inflight));
+  const [style, setStyle] = useState<MotionStyle>("a");
 
   useEffect(() => {
     if (inflight !== "pending") {
       setPhase(inflight === "in" || inflight === "out" ? inflight : "off");
+      setStyle(currentStyle());
       return;
     }
     if (alreadySeen() || prefersReducedMotion()) {
@@ -53,6 +60,7 @@ export function IntroSplash() {
     }
     markSeen();
     inflight = "in";
+    setStyle(currentStyle());
     setPhase("in");
   }, []);
 
@@ -61,7 +69,7 @@ export function IntroSplash() {
     const t = window.setTimeout(() => {
       inflight = "out";
       setPhase("out");
-    }, TOTAL_MS - FADE_MS);
+    }, TOTAL_MS - EXIT_MS);
     return () => window.clearTimeout(t);
   }, [phase]);
 
@@ -70,7 +78,7 @@ export function IntroSplash() {
     const t = window.setTimeout(() => {
       inflight = "off";
       setPhase("off");
-    }, FADE_MS);
+    }, EXIT_MS);
     return () => window.clearTimeout(t);
   }, [phase]);
 
@@ -84,7 +92,7 @@ export function IntroSplash() {
 
   return (
     <div
-      className={`intro-splash${phase === "out" ? " is-leaving" : ""}`}
+      className={`intro-splash intro-${style}${phase === "out" ? " is-leaving" : ""}`}
       role="dialog"
       aria-modal="true"
       aria-label="دفتر الإسبانية"
@@ -98,10 +106,64 @@ export function IntroSplash() {
         }
       }}
     >
-      <p className="intro-kicker font-latin">Español · العربية</p>
-      <p className="intro-name font-latin">Daftar</p>
-      <p className="intro-tag">دفتر الإسبانية من الصفر إلى C2</p>
+      {style === "a" ? <CalmIntro /> : style === "b" ? <NotebookIntro /> : <BoldIntro />}
       <p className="intro-hint">اضغط للمتابعة</p>
     </div>
+  );
+}
+
+/** A — Calm: a thin ring draws, the name fades in with a faint scale. No glow. */
+function CalmIntro() {
+  return (
+    <div className="ia-stack">
+      <svg className="ia-mark" viewBox="0 0 64 64" aria-hidden>
+        <circle className="ia-ring" cx="32" cy="32" r="29" pathLength="1" />
+        <path className="ia-line" d="M22 26h20M22 33h20M22 40h12" pathLength="1" />
+      </svg>
+      <p className="ia-name font-latin">Daftar</p>
+      <p className="ia-tag">{TAGLINE}</p>
+    </div>
+  );
+}
+
+/** B — Notebook: ruled page, margin line, the name is "written" left to right, pen underline. */
+function NotebookIntro() {
+  return (
+    <div className="ib-page">
+      <span className="ib-margin" aria-hidden />
+      <div className="ib-body">
+        <p className="ib-name font-latin" dir="ltr">
+          <span>Daftar</span>
+        </p>
+        <svg className="ib-pen" viewBox="0 0 240 16" aria-hidden>
+          <path d="M4 10 C 40 3, 78 14, 120 8 S 196 5, 236 9" pathLength="1" />
+        </svg>
+        <p className="ib-tag">{TAGLINE}</p>
+      </div>
+    </div>
+  );
+}
+
+/** C — Bold: a terra panel sweeps in, the letters rise through a mask, a rule snaps under them. */
+function BoldIntro() {
+  const letters = "Daftar".split("");
+  return (
+    <>
+      <span className="ic-sweep" aria-hidden />
+      <div className="ic-stack">
+        <p className="ic-name font-latin" dir="ltr" aria-hidden>
+          {letters.map((l, i) => (
+            <span key={i} className="ic-l">
+              <span style={{ ["--i" as string]: i }}>{l}</span>
+            </span>
+          ))}
+        </p>
+        <p className="ic-ar">
+          <span>دفتر</span>
+        </p>
+        <span className="ic-rule" aria-hidden />
+        <p className="ic-tag">{TAGLINE}</p>
+      </div>
+    </>
   );
 }
