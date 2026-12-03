@@ -937,7 +937,7 @@ export const unitsFr: Unit[] = [
       { type: "h", text: "participe présent و gérondif و الصفة" },
       {
         type: "p",
-        text: "participe présent (une décision concernant…) يصف أو يربط بلا en. gérondif (en + participe) للظرفية ويتحد فاعلُه مع فاعل الجملة: En lisant, j'ai compris. الصفة اللفظية قد تخالف الإملاء: une histoire passionnante (ليست passionnant إذا تبعَت مؤنثًا). لا تخلط une personne convivante (نادر/غير هذا الدرس) بأمثلة أوضح: une couleur changeante، des enfants fatiguants.",
+        text: "participe présent (une décision concernant…) يصف أو يربط بلا en. gérondif (en + participe) للظرفية ويتحد فاعلُه مع فاعل الجملة: En lisant, j'ai compris. الصفة اللفظية قد تخالف الإملاء: une histoire passionnante (ليست passionnant إذا تبعَت مؤنثًا). ومن الأمثلة: participe fatiguant (En fatiguant les élèves, on n'obtient rien.) مقابل الصفة fatigant (des journées fatigantes)، و participe convainquant مقابل الصفة convaincant (un argument convaincant).",
       },
       { type: "h", text: "Depuis و il y a و voilà: تذكير أدق" },
       {

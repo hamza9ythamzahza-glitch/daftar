@@ -12,6 +12,12 @@ import { unitsC1 } from "./units-c1";
 import { unitsC2 } from "./units-c2";
 import { unitsDe } from "./units-de";
 import { unitsFr } from "./units-fr";
+import { unitsDeMoreA } from "./units-de-more-a";
+import { unitsDeMoreB } from "./units-de-more-b";
+import { unitsDeMoreC } from "./units-de-more-c";
+import { unitsFrMoreA } from "./units-fr-more-a";
+import { unitsFrMoreB } from "./units-fr-more-b";
+import { unitsFrMoreC } from "./units-fr-more-c";
 import { deGuides } from "./guides-de";
 import { frGuides } from "./guides-fr";
 import { reviewB2, reviewC1, reviewC2 } from "./reviews-upper";
@@ -28,8 +34,22 @@ export const units: Unit[] = [
   ...unitsC1,
   ...unitsC2,
   ...unitsDe,
+  ...unitsDeMoreA,
+  ...unitsDeMoreB,
+  ...unitsDeMoreC,
   ...unitsFr,
+  ...unitsFrMoreA,
+  ...unitsFrMoreB,
+  ...unitsFrMoreC,
 ];
+
+/** German and French units in course order: the overview unit of each level comes first. */
+const deUnits: Unit[] = [...unitsDe, ...unitsDeMoreA, ...unitsDeMoreB, ...unitsDeMoreC];
+const frUnits: Unit[] = [...unitsFr, ...unitsFrMoreA, ...unitsFrMoreB, ...unitsFrMoreC];
+
+function levelIds(list: Unit[], level: Level): string[] {
+  return list.filter((u) => u.level === level).map((u) => u.id);
+}
 
 export type Page =
   | {
@@ -170,49 +190,49 @@ export const groups: Group[] = [
     id: "de-a1",
     lang: "de",
     label: "الألمانية A1",
-    blurb: "التحية، التعارف، sein و haben، الأدوات، وترتيب الفعل.",
+    blurb: "التحية، sein و haben، الأدوات، الحياة اليومية، الطعام، والسكن.",
     level: "A1",
-    ids: ["de-a1"],
+    ids: levelIds(deUnits, "A1"),
   },
   {
     id: "de-a2",
     lang: "de",
     label: "الألمانية A2",
-    blurb: "التسوق، السفر، Perfekt، الأفعال المنفصلة و modal.",
+    blurb: "Perfekt، الأفعال المنفصلة و modal، الصحة، Dativ، حروف المكان، والمقارنة.",
     level: "A2",
-    ids: ["de-a2"],
+    ids: levelIds(deUnits, "A2"),
   },
   {
     id: "de-b1",
     lang: "de",
     label: "الألمانية B1",
-    blurb: "الرواية، الرأي، als و wenn، والجمل النسبية.",
+    blurb: "الرواية، als و wenn، الجمل النسبية، العمل ونهايات الصفات، الأفعال مع حروف الجر، و zu + Infinitiv.",
     level: "B1",
-    ids: ["de-b1"],
+    ids: levelIds(deUnits, "B1"),
   },
   {
     id: "de-b2",
     lang: "de",
     label: "الألمانية B2",
-    blurb: "Plusquamperfekt، المبني للمجهول، الربط، ومركبات da-.",
+    blurb: "المجهول، مركبات da-، الكلام المنقول، Genitiv، والروابط المزدوجة.",
     level: "B2",
-    ids: ["de-b2"],
+    ids: levelIds(deUnits, "B2"),
   },
   {
     id: "de-c1",
     lang: "de",
     label: "الألمانية C1",
-    blurb: "الأسلوب، التسمية الاسمية، وشرط الماضي.",
+    blurb: "الأسلوب، التسمية الاسمية، شرط الماضي، الحِجاج و Funktionsverbgefüge.",
     level: "C1",
-    ids: ["de-c1"],
+    ids: levelIds(deUnits, "C1"),
   },
   {
     id: "de-c2",
     lang: "de",
     label: "الألمانية C2",
-    blurb: "الدقة المعجمية، المقام، وتعابير ثابتة.",
+    blurb: "الدقة المعجمية، المقام، التعابير الثابتة، وبناء الكلمات.",
     level: "C2",
-    ids: ["de-c2"],
+    ids: levelIds(deUnits, "C2"),
   },
   {
     id: "fr-start",
@@ -225,49 +245,49 @@ export const groups: Group[] = [
     id: "fr-a1",
     lang: "fr",
     label: "الفرنسية A1",
-    blurb: "التحية، التعارف، être و avoir، والأدوات.",
+    blurb: "التحية، être و avoir، الأدوات، اليوم والهوايات، الطعام، والمدينة.",
     level: "A1",
-    ids: ["fr-a1"],
+    ids: levelIds(frUnits, "A1"),
   },
   {
     id: "fr-a2",
     lang: "fr",
     label: "الفرنسية A2",
-    blurb: "الحياة اليومية، passé composé، و futur proche.",
+    blurb: "passé composé، futur proche، الصحة، الملابس والمقارنة، وضمائر المفعول.",
     level: "A2",
-    ids: ["fr-a2"],
+    ids: levelIds(frUnits, "A2"),
   },
   {
     id: "fr-b1",
     lang: "fr",
     label: "الفرنسية B1",
-    blurb: "imparfait و passé composé، الشرط، والصلة، و subjonctif.",
+    blurb: "imparfait، الشرط، subjonctif، الكلام المنقول، السبب والنتيجة، والمجهول.",
     level: "B1",
-    ids: ["fr-b1"],
+    ids: levelIds(frUnits, "B1"),
   },
   {
     id: "fr-b2",
     lang: "fr",
     label: "الفرنسية B2",
-    blurb: "الحجاج، plus-que-parfait، وتوسيع subjonctif.",
+    blurb: "الحجاج، plus-que-parfait، التنازل، الفرضيات و futur antérieur، وأسماء الموصول المركّبة.",
     level: "B2",
-    ids: ["fr-b2"],
+    ids: levelIds(frUnits, "B2"),
   },
   {
     id: "fr-c1",
     lang: "fr",
     label: "الفرنسية C1",
-    blurb: "المقام، الكتابة الرسمية، والصياغة الدقيقة.",
+    blurb: "المقام، الكتابة الرسمية، الصياغة الدقيقة، والحِجاج والتدقيق.",
     level: "C1",
-    ids: ["fr-c1"],
+    ids: levelIds(frUnits, "C1"),
   },
   {
     id: "fr-c2",
     lang: "fr",
     label: "الفرنسية C2",
-    blurb: "الدقة المعجمية وتنوّع الفرنسية.",
+    blurb: "الدقة المعجمية، تنوّع الفرنسية، التعابير الاصطلاحية، والصور البلاغية.",
     level: "C2",
-    ids: ["fr-c2"],
+    ids: levelIds(frUnits, "C2"),
   },
 ];
 
