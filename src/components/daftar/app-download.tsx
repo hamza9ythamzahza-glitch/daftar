@@ -2,6 +2,7 @@ import { Download, Monitor, ShieldCheck, Smartphone } from "lucide-react";
 import {
   APK,
   APP_VERSION,
+  DESKTOP_VERSION,
   LINUX_APPIMAGE,
   MIN_ANDROID,
   WINDOWS_INSTALLER,
@@ -125,7 +126,8 @@ function DownloadSection() {
       <dl className="mt-4 grid gap-x-6 gap-y-3 rounded-xl bg-paper/60 px-4 py-3 text-sm sm:grid-cols-[10rem_1fr]">
         <dt className="text-muted">الإصدار</dt>
         <dd className="font-latin" dir="ltr">
-          {APP_VERSION} · Android {MIN_ANDROID}+ · Windows 10/11 x64 · Linux x64
+          Android {APP_VERSION} · Windows/Linux {DESKTOP_VERSION} · Android {MIN_ANDROID}+ · Windows
+          10/11 x64 · Linux x64
         </dd>
         <Hash f={APK} />
         <Hash f={WINDOWS_INSTALLER} />
