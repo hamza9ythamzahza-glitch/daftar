@@ -6,6 +6,7 @@ import { emailRedirectUrl } from "@/lib/cloud/redirect";
 import { writeLastUserId } from "@/lib/cloud/ownership";
 import { getSupabase } from "@/lib/cloud/supabase";
 import { startCloud, syncNow, useCloud, type SyncStatus } from "@/lib/cloud/sync";
+import { friendlyAuthMessage } from "@/lib/cloud/auth-errors";
 import { logError } from "@/lib/cloud/log";
 import { useDaftar } from "./store";
 
@@ -30,20 +31,6 @@ const STATUS: Record<SyncStatus, string> = {
 /** Where email links (confirmation, password reset) send the user back to. */
 function redirectUrl() {
   return emailRedirectUrl(window.location.origin);
-}
-
-/** Arabic text for common auth errors (never shows raw server details). */
-function friendly(err: { message?: string; status?: number } | null | undefined): string {
-  const m = (err?.message ?? "").toLowerCase();
-  if (err?.status === 429 || m.includes("rate limit") || m.includes("too many"))
-    return "محاولات كثيرة. انتظر قليلًا ثم أعد المحاولة.";
-  if (m.includes("invalid login")) return "البريد أو كلمة المرور غير صحيحة.";
-  if (m.includes("email not confirmed")) return "أكّد بريدك أولًا من الرسالة التي وصلتك.";
-  if (m.includes("already registered") || m.includes("already been registered"))
-    return "هذا البريد مسجّل من قبل. سجّل الدخول.";
-  if (m.includes("password")) return "كلمة المرور ضعيفة: 8 أحرف على الأقل.";
-  if (m.includes("fetch") || m.includes("network")) return "لا يوجد اتصال بالإنترنت.";
-  return "حدث خطأ. أعد المحاولة.";
 }
 
 function Card({ children }: { children: ReactNode }) {
@@ -113,7 +100,7 @@ function SignedOut() {
       const mail = email.trim();
       if (mode === "signin") {
         const { error } = await sb.auth.signInWithPassword({ email: mail, password });
-        if (error) setMsg({ ok: false, text: friendly(error) });
+        if (error) setMsg({ ok: false, text: friendlyAuthMessage(error, mode) });
       } else if (mode === "signup") {
         if (password.length < 8) {
           setMsg({ ok: false, text: "كلمة المرور: 8 أحرف على الأقل." });
@@ -124,17 +111,17 @@ function SignedOut() {
           password,
           options: { emailRedirectTo: redirectUrl() },
         });
-        if (error) setMsg({ ok: false, text: friendly(error) });
+        if (error) setMsg({ ok: false, text: friendlyAuthMessage(error, mode) });
         else if (!data.session)
           setMsg({ ok: true, text: "أرسلنا لك رسالة تأكيد. افتحها ثم عد وسجّل الدخول." });
       } else {
         const { error } = await sb.auth.resetPasswordForEmail(mail, { redirectTo: redirectUrl() });
-        if (error) setMsg({ ok: false, text: friendly(error) });
+        if (error) setMsg({ ok: false, text: friendlyAuthMessage(error, mode) });
         else setMsg({ ok: true, text: "إذا كان البريد مسجّلًا، ستصلك رسالة لتغيير كلمة المرور." });
       }
     } catch (err) {
       logError("auth", err, { mode });
-      setMsg({ ok: false, text: friendly(err as Error) });
+      setMsg({ ok: false, text: friendlyAuthMessage(err as Error, mode) });
     } finally {
       setBusy(false);
     }
@@ -390,7 +377,7 @@ function NewPassword() {
       return;
     }
     const { error } = await sb.auth.updateUser({ password });
-    if (error) setMsg({ ok: false, text: friendly(error) });
+    if (error) setMsg({ ok: false, text: friendlyAuthMessage(error) });
     else {
       setMsg({ ok: true, text: "تم تغيير كلمة المرور." });
       setTimeout(() => setRecovery(false), 1200);
