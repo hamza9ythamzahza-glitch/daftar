@@ -3,12 +3,13 @@ import { useEffect, useState } from "react";
 /** Once-per-session flag. A new key — existing progress keys are left alone. */
 const KEY = "daftar-intro-seen";
 
-/** On-screen time including the exit. A–C stay ≤ 1.5 s; D is slower (~2.5 s) at Hamza's request. */
+/** On-screen time including the exit. A–C stay ≤ 1.5 s; D is slower (~4 s) at Hamza's request. */
 const TIMING = {
   a: { total: 1450, exit: 280 },
   b: { total: 1450, exit: 280 },
   c: { total: 1450, exit: 280 },
-  d: { total: 2550, exit: 400 },
+  // 6 letters × 300 ms stagger + 650 ms drop + 700 ms logo + 600 ms hold + 500 ms exit ≈ 4 s.
+  d: { total: 3950, exit: 500 },
 } as const;
 
 type Phase = "off" | "in" | "out";
