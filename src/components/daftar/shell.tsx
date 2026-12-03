@@ -56,10 +56,10 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-paper text-ink">
-      <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-white/10 bg-night/92 px-3 text-on-ink backdrop-blur-md lg:hidden">
+      <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-white/10 bg-night/92 px-3 text-on-ink backdrop-blur-md lg:px-5">
         <button
           type="button"
-          className="grid size-11 place-items-center rounded-xl border border-on-ink/20"
+          className="grid size-11 place-items-center rounded-xl border border-on-ink/20 lg:hidden"
           onClick={() => setDrawer(true)}
           aria-label="فتح الفهرس"
         >
@@ -73,13 +73,13 @@ export function AppShell({ children }: { children: ReactNode }) {
         </Link>
         <button
           type="button"
-          className="grid size-11 place-items-center rounded-xl border border-on-ink/20"
+          className="grid size-11 place-items-center rounded-xl border border-on-ink/20 lg:hidden"
           onClick={() => setSearchOpen(true)}
           aria-label="بحث"
         >
           <Search className="size-5" />
         </button>
-        {CLOUD_ENABLED ? <AccountLink compact tone="night" /> : null}
+        {CLOUD_ENABLED ? <AccountLink prominent /> : null}
         <ThemeButton />
       </header>
 
@@ -107,7 +107,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <SideNav />
             {CLOUD_ENABLED ? (
               <div className="px-5 py-4">
-                <AccountLink wide tone="night" />
+                <AccountLink wide />
               </div>
             ) : null}
           </div>
@@ -115,7 +115,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       ) : null}
 
       <div className="lg:grid lg:grid-cols-[19rem_minmax(0,1fr)]">
-        <aside className="sticky top-0 hidden h-screen flex-col bg-night text-on-ink lg:flex">
+        <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] flex-col bg-night text-on-ink lg:flex">
           <Link to="/" className="block px-5 pt-7 pb-4">
             <span className="block font-latin text-xs tracking-[0.2em] text-saffron uppercase">
               Español · Deutsch · Français
@@ -198,7 +198,6 @@ function TopBar() {
         <Search className="size-4" />
         ابحث: ser، gustar، الطقس…
       </button>
-      {CLOUD_ENABLED ? <AccountLink /> : null}
       <button
         type="button"
         aria-pressed={hideAr}
@@ -213,47 +212,30 @@ function TopBar() {
   );
 }
 
-function AccountLink({
-  compact,
-  wide,
-  tone = "sheet",
-}: {
-  compact?: boolean;
-  wide?: boolean;
-  tone?: "sheet" | "night";
-}) {
+function AccountLink({ wide, prominent }: { wide?: boolean; prominent?: boolean }) {
   const session = useCloud((s) => s.session);
   const label = session ? "حسابي" : "دخول";
-  const night = tone === "night";
   return (
     <Link
       to="/account"
       aria-label={label}
       title={label}
       className={
-        compact
-          ? `grid size-11 place-items-center rounded-xl border ${
-              night
-                ? "border-on-ink/20 text-on-ink/85 hover:bg-white/8"
-                : "border-line bg-sheet shadow-sm hover:border-terra"
-            }`
-          : `inline-flex items-center justify-center gap-1.5 rounded-xl border text-sm font-semibold ${
-              wide ? "w-full min-h-11 px-3" : "px-3 py-2"
-            } ${
-              night
-                ? "border-on-ink/20 text-on-ink/85 hover:bg-white/8"
-                : "border-line bg-sheet shadow-sm hover:border-terra"
+        prominent
+          ? "inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-terra px-3.5 text-sm font-semibold text-on-terra shadow-[0_6px_16px_-6px_rgb(194_59_34_/_0.7)] hover:brightness-110 focus-visible:outline-on-ink"
+          : `inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-on-ink/20 text-sm font-semibold text-on-ink/85 hover:bg-white/8 ${
+              wide ? "w-full px-3" : "px-3"
             }`
       }
       activeProps={
-        night
-          ? { className: "bg-terra text-on-terra border-terra hover:bg-terra" }
-          : { className: "border-terra text-terra" }
+        prominent
+          ? { className: "brightness-110 ring-1 ring-on-ink/35" }
+          : { className: "bg-terra text-on-terra border-terra hover:bg-terra" }
       }
-      data-testid="account-link"
+      data-testid={prominent ? "account-link-top" : "account-link"}
     >
-      {session ? <Cloud className="size-4" /> : <UserRound className="size-4" />}
-      {compact ? null : label}
+      {session ? <Cloud className="size-4 shrink-0" /> : <UserRound className="size-4 shrink-0" />}
+      {label}
     </Link>
   );
 }
