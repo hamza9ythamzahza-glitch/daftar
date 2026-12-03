@@ -21,11 +21,12 @@
   --color-a1: #c23b22;
   --color-a2: #c23b22;
   --color-b1: #c23b22;
-  /* Self-hosted OFL fonts (see public/fonts): Plex Sans Arabic for text, Readex Pro for headings. */
-  --font-sans: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
-  --font-display: "Readex Pro", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
-  --font-latin: "IBM Plex Sans Arabic", system-ui, sans-serif;
-  --font-latin-display: "Readex Pro", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  /* Self-hosted OFL, same stack as the v1.1.0 APK: Source Sans 3 + Plex Arabic
+     for text, Noto Naskh Arabic + Fraunces for headings. */
+  --font-sans: "Source Sans 3", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  --font-display: "Noto Naskh Arabic", "Fraunces", Georgia, serif;
+  --font-latin: "Source Sans 3", "IBM Plex Sans Arabic", sans-serif;
+  --font-latin-display: "Fraunces", "Noto Naskh Arabic", Georgia, serif;
   --radius-card: 1.25rem;
   /* Soft, warm elevation (replaces Tailwind's default grey shadows). */
   --shadow-xs: 0 1px 1px rgb(60 40 20 / 0.05);

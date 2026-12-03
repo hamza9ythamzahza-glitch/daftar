@@ -18,12 +18,12 @@
 .font-display.font-semibold {
   font-weight: 600;
 }
-/* Spanish phrases: Readex Pro upright (the Arabic-first fonts have no true italic). */
+/* Latin phrases: Fraunces has a true italic (as in the v1.1.0 APK). */
 .font-latin-display {
   font-weight: 500;
 }
 .font-latin-display.italic {
-  font-style: normal;
+  font-style: italic;
 }
 .font-latin {
   font-feature-settings: "tnum" 0;

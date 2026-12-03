@@ -89,6 +89,28 @@ export const unitsFr: Unit[] = [
           ["la maison / l'appartement", "البيت / الشقة", "", "لا ميزون / لابارتمون"],
         ],
       },
+
+      {
+        title: "أيام الأسبوع والوقت",
+        rows: [
+          ["lundi", "الإثنين", "", "لندي"],
+          ["mardi", "الثلاثاء", "", "ماردي"],
+          ["mercredi", "الأربعاء", "", "مركرودي"],
+          ["jeudi", "الخميس", "", "جودي"],
+          ["vendredi", "الجمعة", "", "فاندردي"],
+          ["samedi", "السبت", "", "سامدي"],
+          ["dimanche", "الأحد", "", "ديمانش"],
+          ["aujourd'hui", "اليوم", "", "أوجوردوي"],
+          ["demain", "غدًا", "", "دمان"],
+          ["hier", "أمس", "", "إير"],
+          ["la semaine", "الأسبوع", "", "لا سمن"],
+          ["le mois", "الشهر", "", "لُ موا"],
+          ["l'année (f.) / l'an", "السنة", "j'ai 20 ans؛ cette année", "لانيه / لان"],
+          ["Quelle heure est-il ?", "كم الساعة؟", "", "كيل أور إتيل"],
+          ["Il est huit heures.", "الساعة الثامنة.", "heures في الجمع بعد 2", "إيل إه أويت أور"],
+          ["Il est deux heures et demie.", "الساعة الثانية والنصف.", "", "إيل إه دوزور إي دمي"],
+        ],
+      },
     ],
     grammar: [
       { type: "h", text: "tu و vous" },
@@ -170,6 +192,8 @@ export const unitsFr: Unit[] = [
         es: "Comment vous appelez-vous ? — Je m'appelle Laura.",
         ar: "ما اسم حضرتك؟ — اسمي لاورا.",
       },
+      { es: "Aujourd'hui, c'est vendredi.", ar: "اليوم الجمعة." },
+      { es: "Le cours commence à huit heures.", ar: "تبدأ الحصة في الساعة الثامنة." },
     ],
     mistakes: [
       {
@@ -313,6 +337,33 @@ export const unitsFr: Unit[] = [
           ["se sentir", "يشعر بحاله", "Comment tu te sens ? Je me sens fatigué.", "سُ سانتير"],
           ["le médecin / la pharmacie", "الطبيب / الصيدلية", "", "لُ مدسَن / لا فارماسي"],
           ["malade / fatigué / en forme", "مريض / متعب / في نشاط", "", "مالاد / فاتيغيه / أن فرم"],
+        ],
+      },
+
+      {
+        title: "الملابس والأسعار",
+        rows: [
+          ["la chemise", "القميص", "", "لا شميز"],
+          ["le pantalon", "البنطلون", "", "لُ بانتالون"],
+          ["la jupe", "التنورة", "", "لا جوپ"],
+          ["la robe", "الفستان", "", "لا روب"],
+          ["le manteau", "المعطف", "", "لُ مانطو"],
+          ["les chaussures", "الحذاء (جمع)", "المفرد: une chaussure", "ليه شوسور"],
+          ["la taille", "المقاس", "", "لا تاي"],
+          [
+            "cher / chère / bon marché",
+            "غالٍ / غالية / رخيص",
+            "bon marché لا يتغيّر",
+            "شير / شير / بون مارشيه",
+          ],
+          ["grand / petit", "كبير / صغير", "", "غران / پتي"],
+          [
+            "neuf / nouveau / ancien",
+            "جديد (غير مستعمل) / جديد (حديث) / قديم",
+            "un livre neuf؛ un nouveau livre",
+            "نُف / نوڤو / أنسيَن",
+          ],
+          ["ouvert / fermé", "مفتوح / مغلق", "", "أوڤير / فيرميه"],
         ],
       },
     ],
@@ -501,6 +552,22 @@ export const unitsFr: Unit[] = [
           ["à l'avenir", "في المستقبل", "", "أ لاڤنير"],
         ],
       },
+
+      {
+        title: "الدراسة والتقديم إلى عمل",
+        rows: [
+          ["l'université (f.)", "الجامعة", "", "لونيفيرسيته"],
+          ["le cours", "الحصة / المقرر", "", "لُ كور"],
+          ["l'exercice (m.)", "التمرين", "", "ليكسرسيس"],
+          ["réussir un examen", "ينجح في اختبار", "", "ريوسير أَن إغزامَن"],
+          ["le dossier de candidature", "ملف الترشيح", "", "لُ دوسيه دُ كانديداتور"],
+          ["postuler à / pour", "يتقدّم إلى وظيفة", "Je postule à ce poste.", "بوستوله أ"],
+          ["l'entretien (m.) d'embauche", "مقابلة العمل", "", "لانتغتيَن دامبوش"],
+          ["le collègue / la collègue", "الزميل / الزميلة", "", "لُ كوليغ / لا كوليغ"],
+          ["la pause", "الاستراحة", "", "لا پوز"],
+          ["flexible", "مرن", "", "فليكسيبل"],
+        ],
+      },
     ],
     grammar: [
       { type: "h", text: "imparfait مقابل passé composé" },
@@ -686,6 +753,25 @@ export const unitsFr: Unit[] = [
           ["apporter une solution", "يقدّم حلًّا", "", "أبورتيه أون سولوسيون"],
         ],
       },
+
+      {
+        title: "مفردات للحجاج",
+        rows: [
+          [
+            "un argument / un contre-argument",
+            "حجّة / حجّة مضادة",
+            "",
+            "أَن أرغومان / أَن كونتر أرغومان",
+          ],
+          ["prendre en compte", "يأخذ في الحسبان", "", "براند أن كونت"],
+          ["contrairement à", "على عكس", "", "كونتريرمان أ"],
+          ["proposer", "يقترح", "", "پروپوزيه"],
+          ["exiger", "يطالب / يفرض", "أقوى من demander", "إغزيجيه"],
+          ["refuser", "يرفض", "", "رُفوزيه"],
+          ["soulever un problème", "يطرح مشكلة", "", "سولڤيه أَن بروبلم"],
+          ["aboutir à", "يفضي إلى", "", "أبوتير أ"],
+        ],
+      },
     ],
     grammar: [
       { type: "h", text: "plus-que-parfait و الشرط في الماضي" },
@@ -832,6 +918,18 @@ export const unitsFr: Unit[] = [
           ["quitte à", "ولو كلّف ذلك أن", "Je le dirai, quitte à déplaire.", "كيت أ"],
           ["encore que + subj.", "وإن كان / رغم أن (كتابي)", "", "أنكور كُ"],
           ["loin de", "بعيدًا عن أن", "Loin de résoudre le problème, cela l'aggrave.", "لوان دُ"],
+        ],
+      },
+
+      {
+        title: "صيغ للعرض والنقاش",
+        rows: [
+          ["en ce qui concerne", "فيما يخص", "", "أن سُ كي كونسرن"],
+          ["dans la mesure où", "بقدر ما / من حيث إن", "", "دان لا مزور أو"],
+          ["il s'agit de", "الموضوع هو / يتعلّق بـ", "", "إيل ساجي دُ"],
+          ["mettre en évidence", "يُبرز", "", "متر أن إفيدانس"],
+          ["sur ce point", "في هذه النقطة", "", "سور سُ بوان"],
+          ["en d'autres termes", "بعبارة أخرى", "", "أن دوتر ترم"],
         ],
       },
     ],
@@ -999,6 +1097,18 @@ export const unitsFr: Unit[] = [
             "سُ نه پا إيفيدان",
           ],
           ["en l'occurrence", "في هذه الحالة / هنا تحديدًا", "مكتوب أو جاد", "أن لوکورانس"],
+        ],
+      },
+
+      {
+        title: "أزواج أخرى للدقة",
+        rows: [
+          ["demander", "يطلب (عام)", "", "دماندِيه"],
+          ["exiger", "يطالب بقوة / يفرض شرطًا", "", "إغزيجيه"],
+          ["expliquer", "يشرح ليفهَّم", "", "إكسپليكييه"],
+          ["exposer", "يعرض (فكرة أو وقائع) في سياق أوضح أو رسمي", "", "إكسپوزيه"],
+          ["affirmer", "يؤكد", "", "أفيرميه"],
+          ["prétendre", "يزعم (قد يحمل شكًّا في صحة الادعاء)", "Il prétend que…", "پريتاند"],
         ],
       },
     ],
