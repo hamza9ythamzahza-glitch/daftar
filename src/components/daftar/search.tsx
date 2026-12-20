@@ -81,7 +81,7 @@ function Palette({ onClose }: { onClose: () => void }) {
         aria-label="إغلاق"
         onClick={onClose}
       />
-      <div className="anim-pop relative flex max-h-[80vh] w-full max-w-xl flex-col overflow-hidden rounded-[1.25rem] border border-line bg-sheet shadow-2xl">
+      <div className="anim-pop relative flex max-h-[80vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-line bg-sheet shadow-2xl">
         <div className="flex items-center gap-2 border-b border-line px-4">
           <Search className="size-5 shrink-0 text-muted" aria-hidden />
           <input
@@ -111,7 +111,7 @@ function Palette({ onClose }: { onClose: () => void }) {
                   key={s}
                   type="button"
                   onClick={() => setQuery(s)}
-                  className="rounded-full border border-line bg-paper px-3 py-1 text-sm hover:border-terra"
+                  className="rounded-full border border-line bg-sunken px-3 py-1 text-sm hover:border-terra hover:text-terra"
                 >
                   <bdi>{s}</bdi>
                 </button>
@@ -166,7 +166,7 @@ function Palette({ onClose }: { onClose: () => void }) {
             })}
           </ul>
         )}
-        <p className="border-t border-line bg-paper/60 px-4 py-2 text-xs text-muted">
+        <p className="hidden border-t border-line bg-sunken/70 px-4 py-2 text-xs text-muted sm:block">
           ↑ ↓ للتنقل · Enter للفتح · Esc للإغلاق
         </p>
       </div>

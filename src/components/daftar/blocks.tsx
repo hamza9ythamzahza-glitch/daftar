@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
-import { Check } from "lucide-react";
+import { Check, Lightbulb, Pin, TriangleAlert } from "lucide-react";
 import type { Block, QuizItem } from "@/lib/notes";
 import { arabicPron } from "@/lib/curriculum";
 import { langMeta, type Lang, type VocabRow } from "@/lib/curriculum/types";
@@ -40,16 +40,16 @@ export function Quiz({
   const [shown, setShown] = useState<Record<number, boolean>>({});
   const all = items.every((_, i) => shown[i]);
   return (
-    <section className="overflow-hidden rounded-2xl border-2 border-saffron/50 bg-sheet shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-saffron/10 px-4 py-3">
+    <section className="overflow-hidden rounded-2xl border border-line bg-sheet shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-sunken/70 px-4 py-3">
         <div>
-          <h3 className="font-display text-xl font-bold">{title}</h3>
+          <h3 className="font-display text-lg font-semibold">{title}</h3>
           {intro ? <p className="text-sm text-muted">{intro}</p> : null}
         </div>
         <button
           type="button"
           onClick={() => setShown(all ? {} : Object.fromEntries(items.map((_, i) => [i, true])))}
-          className="rounded-xl border border-line bg-paper px-3 py-1.5 text-sm font-semibold hover:border-terra hover:bg-terra-soft"
+          className="rounded-xl border border-line-strong bg-sheet px-3 py-1.5 text-sm font-semibold hover:border-terra hover:bg-terra-soft"
         >
           {all ? "إخفاء الأجوبة" : "إظهار كل الأجوبة"}
         </button>
@@ -62,7 +62,7 @@ export function Quiz({
               key={`${item.q}-${i}`}
               className="flex items-start gap-3 px-4 py-3 sm:items-center sm:gap-4"
             >
-              <span className="font-latin grid size-7 shrink-0 place-items-center rounded-full bg-paper text-sm font-semibold text-muted">
+              <span className="font-latin grid size-7 shrink-0 place-items-center rounded-full bg-sunken text-sm font-semibold text-muted">
                 {i + 1}
               </span>
               <div className="min-w-0 flex-1">
@@ -73,7 +73,7 @@ export function Quiz({
                   <p className="anim-answer mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
                     <span
                       dir="auto"
-                      className="font-latin rounded-lg bg-a1/12 px-2 py-0.5 font-semibold text-terra"
+                      className="font-latin rounded-lg bg-success-soft px-2 py-0.5 font-semibold text-success"
                     >
                       {item.a}
                     </span>
@@ -174,20 +174,23 @@ export function BlockView({ block }: { block: Block }) {
     const tone = block.tone ?? "rule";
     const styles =
       tone === "tip"
-        ? "border-a1/30 bg-a1/8 [&_.t]:text-terra"
+        ? "border-success/25 bg-success-soft [&_.t]:text-success"
         : tone === "warn"
-          ? "border-terra/35 bg-terra-soft [&_.t]:text-terra"
-          : "border-a2/30 bg-a2/8 [&_.t]:text-a2";
-    const icon = tone === "tip" ? "💡" : tone === "warn" ? "⚠️" : "📌";
+          ? "border-terra/30 bg-terra-soft [&_.t]:text-terra"
+          : "border-line bg-sunken/70 [&_.t]:text-ink";
+    const Icon = tone === "tip" ? Lightbulb : tone === "warn" ? TriangleAlert : Pin;
+    const label = tone === "tip" ? "نصيحة" : tone === "warn" ? "انتبه" : "قاعدة";
     return (
-      <aside className={`rounded-2xl border px-5 py-4 ${styles}`}>
-        <p className="t flex items-center gap-2 font-bold">
-          <span aria-hidden>{icon}</span>
-          <Mixed text={block.title} />
-        </p>
-        <p className="mt-1.5 leading-relaxed">
-          <Mixed text={block.text} />
-        </p>
+      <aside className={`flex gap-3 rounded-2xl border px-4 py-4 sm:px-5 ${styles}`}>
+        <Icon className="t mt-1 size-5 shrink-0" aria-label={label} />
+        <div className="min-w-0">
+          <p className="t font-semibold">
+            <Mixed text={block.title} />
+          </p>
+          <p className="mt-1 leading-relaxed">
+            <Mixed text={block.text} />
+          </p>
+        </div>
       </aside>
     );
   }
@@ -196,7 +199,7 @@ export function BlockView({ block }: { block: Block }) {
     return (
       <ul className="flex flex-col gap-2.5">
         {block.items.map((item) => (
-          <li key={item} className="relative rounded-xl bg-sheet/60 py-1 ps-5 leading-relaxed">
+          <li key={item} className="relative py-0.5 ps-5 leading-relaxed">
             <span
               className="absolute top-3.5 start-1.5 size-1.5 rounded-full bg-terra"
               aria-hidden
@@ -210,7 +213,7 @@ export function BlockView({ block }: { block: Block }) {
 
   if (block.type === "examples") {
     return (
-      <ul className="overflow-hidden rounded-2xl border border-line bg-sheet shadow-sm">
+      <ul className="overflow-hidden rounded-2xl border border-line bg-sheet shadow-xs">
         {block.items.map((item) => (
           <li
             key={item.es}
@@ -239,9 +242,9 @@ export function BlockView({ block }: { block: Block }) {
 
   if (block.type === "table") {
     return (
-      <figure className="overflow-x-auto rounded-2xl border border-line bg-sheet shadow-sm">
+      <figure className="overflow-x-auto rounded-2xl border border-line bg-sheet shadow-xs">
         {block.caption ? (
-          <figcaption className="border-b border-line bg-paper/60 px-4 py-2.5 text-sm font-semibold text-muted">
+          <figcaption className="border-b border-line bg-sunken/70 px-4 py-2.5 text-sm font-semibold text-muted">
             {block.caption}
           </figcaption>
         ) : null}
@@ -267,7 +270,7 @@ export function BlockView({ block }: { block: Block }) {
             {block.rows.map((row) => (
               <tr
                 key={row.join("|")}
-                className="border-b border-line last:border-b-0 even:bg-paper/40"
+                className="border-b border-line last:border-b-0 even:bg-sunken/50"
               >
                 {row.map((cell, i) => (
                   <td
@@ -292,7 +295,7 @@ export function BlockView({ block }: { block: Block }) {
         {block.items.map((item) => (
           <li
             key={item.href}
-            className="lift rounded-2xl border border-line bg-sheet px-4 py-3 shadow-sm"
+            className="lift rounded-2xl border border-line bg-sheet px-4 py-3 shadow-xs"
           >
             <a
               href={item.href}
@@ -312,9 +315,9 @@ export function BlockView({ block }: { block: Block }) {
 
   if (block.type === "pairs") {
     return (
-      <figure className="overflow-hidden rounded-2xl border border-line bg-sheet shadow-sm">
+      <figure className="overflow-hidden rounded-2xl border border-line bg-sheet shadow-xs">
         {block.caption ? (
-          <figcaption className="border-b border-line bg-paper/60 px-4 py-2.5 font-display text-lg font-bold">
+          <figcaption className="border-b border-line bg-sunken/70 px-4 py-2.5 font-display text-lg font-bold">
             {block.caption}
           </figcaption>
         ) : null}
@@ -341,8 +344,8 @@ export function BlockView({ block }: { block: Block }) {
 
   if (block.type === "dialogue") {
     return (
-      <section className="overflow-hidden rounded-2xl border border-line bg-sheet shadow-sm">
-        <h3 className="border-b border-line bg-paper/60 px-4 py-3 font-display text-xl font-bold">
+      <section className="overflow-hidden rounded-2xl border border-line bg-sheet shadow-xs">
+        <h3 className="border-b border-line bg-sunken/70 px-4 py-3 font-display text-xl font-bold">
           {block.title}
         </h3>
         <ul className="flex flex-col gap-3 p-4">
@@ -352,7 +355,7 @@ export function BlockView({ block }: { block: Block }) {
               <li
                 key={`${line.who}-${i}`}
                 className={`max-w-[92%] rounded-2xl px-4 py-2.5 ${
-                  me ? "self-end bg-terra-soft" : "self-start bg-paper"
+                  me ? "self-end bg-terra-soft" : "self-start bg-sunken"
                 }`}
               >
                 <p className="font-latin text-xs font-bold text-terra">{line.who}</p>
@@ -374,7 +377,7 @@ export function BlockView({ block }: { block: Block }) {
 
   if (block.type === "reading") {
     return (
-      <article className="rounded-2xl border border-line bg-sheet px-5 py-5 shadow-sm">
+      <article className="rounded-2xl border border-line bg-sheet px-5 py-5 shadow-xs">
         <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${levelTone(block.level)}`}>
           {block.level}
         </span>
@@ -414,7 +417,7 @@ export function BlockView({ block }: { block: Block }) {
                 className={`mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border ${
                   on
                     ? "border-terra bg-terra text-on-terra"
-                    : "border-line bg-paper text-transparent"
+                    : "border-line bg-sheet text-transparent"
                 }`}
               >
                 <Check className="size-3.5" />
@@ -435,8 +438,8 @@ export function VocabTable({ title, rows }: { title: string; rows: VocabRow[] })
   const lang = usePageLang();
   const [shown, setShown] = useState<Record<number, boolean>>({});
   return (
-    <figure className="overflow-hidden rounded-2xl border border-line bg-sheet shadow-sm">
-      <figcaption className="flex items-baseline justify-between gap-3 border-b border-line bg-paper/60 px-4 py-2.5">
+    <figure className="overflow-hidden rounded-2xl border border-line bg-sheet shadow-xs">
+      <figcaption className="flex items-baseline justify-between gap-3 border-b border-line bg-sunken/70 px-4 py-2.5">
         <span className="font-display text-lg font-bold">{title}</span>
         <span className="font-latin text-xs text-muted tabular-nums">{rows.length}</span>
       </figcaption>
@@ -454,7 +457,7 @@ export function VocabTable({ title, rows }: { title: string; rows: VocabRow[] })
           return (
             <li
               key={`${es}-${i}`}
-              className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-0.5 border-b border-line px-4 py-2.5 last:border-b-0 even:bg-paper/30 sm:grid-cols-[minmax(0,1.15fr)_minmax(0,0.95fr)_minmax(0,1.2fr)] sm:gap-4"
+              className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-0.5 border-b border-line px-4 py-2.5 last:border-b-0 even:bg-sunken/40 sm:grid-cols-[minmax(0,1.15fr)_minmax(0,0.95fr)_minmax(0,1.2fr)] sm:gap-4"
             >
               <span className="flex items-baseline gap-1.5">
                 <span
@@ -524,7 +527,7 @@ function VerbTable({
         </thead>
         <tbody>
           {rows.map((row, r) => (
-            <tr key={r} className="border-b border-line last:border-b-0 even:bg-paper/40">
+            <tr key={r} className="border-b border-line last:border-b-0 even:bg-sunken/50">
               {row.map((cell, c) => (
                 <td
                   key={c}
@@ -553,8 +556,8 @@ export function VerbExplorer() {
   const info = TENSES.find((t) => t.key === tense);
 
   return (
-    <section className="overflow-hidden rounded-2xl border-2 border-terra/30 bg-sheet shadow-sm">
-      <div className="border-b border-line bg-terra-soft/60 px-4 py-3">
+    <section className="overflow-hidden rounded-2xl border border-line bg-sheet shadow-xs">
+      <div className="border-b border-line bg-sunken/70 px-4 py-3">
         <h3 className="font-display text-xl font-bold">مستكشف التصريف</h3>
         <p className="text-sm text-muted">
           {VERBS.length} فعلًا × {TENSES.length} زمنًا، مع الأمر واسم المفعول.
@@ -573,7 +576,7 @@ export function VerbExplorer() {
               className={`rounded-full border px-3 py-1 font-latin text-sm transition-colors ${
                 v.inf === inf
                   ? "border-terra bg-terra text-on-terra"
-                  : "border-line bg-paper hover:border-terra"
+                  : "border-line bg-sheet hover:border-terra"
               }`}
             >
               {v.inf}
@@ -595,7 +598,7 @@ export function VerbExplorer() {
               className={`rounded-xl border px-3 py-1.5 text-sm font-semibold transition-colors ${
                 tense === t.key
                   ? "border-terra bg-terra text-on-terra"
-                  : "border-line bg-paper hover:border-terra"
+                  : "border-line bg-sheet hover:border-terra"
               }`}
             >
               {t.label}
@@ -655,7 +658,7 @@ export function VerbExplorer() {
           </span>
         </p>
       </div>
-      <p className="border-t border-line bg-paper/50 px-4 py-2 text-xs text-muted">
+      <p className="border-t border-line bg-sunken/70 px-4 py-2 text-xs text-muted">
         الأشكال الملوّنة تختلف عن التصريف المنتظم. النجمة * تعني أن الفعل شاذ في زمن واحد على الأقل.
         مثال الانعكاسي:{" "}
         <bdi dir="ltr" className="font-latin">

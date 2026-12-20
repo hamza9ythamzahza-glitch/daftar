@@ -1,92 +1,161 @@
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Check } from "lucide-react";
-import { groups, groupLang, langMeta, pageById, unitAnchors, unitStats } from "@/lib/curriculum";
+import {
+  groups,
+  groupLang,
+  LANGS,
+  langMeta,
+  pageById,
+  unitAnchors,
+  unitStats,
+} from "@/lib/curriculum";
+import type { Lang } from "@/lib/curriculum/types";
+import { LevelBadge } from "@/components/ui/badge";
+import { PageHeader } from "@/components/ui/page-header";
+import { ProgressBar } from "@/components/ui/progress";
+import { SectionHeader } from "@/components/ui/section";
+import { Segmented } from "@/components/ui/segmented";
+import { cx } from "@/components/ui/cx";
 import { Flag } from "./flags";
 import { useDaftar } from "./store";
 
 export function TocView() {
   const done = useDaftar((s) => s.done);
+  const [lang, setLang] = useState<Lang>("es");
+  const list = groups.filter((g) => groupLang(g) === lang);
+  const allIds = list.flatMap((g) => g.ids);
+  const solved = allIds.filter((id) => done[id]).length;
+
   return (
-    <div>
-      <header className="stagger relative overflow-hidden rounded-3xl border border-line bg-sheet px-5 py-7 shadow-sm sm:px-8">
-        <p className="font-latin text-sm font-semibold tracking-wide text-terra">
-          Índice · Inhalt · Sommaire
-        </p>
-        <h1 className="mt-1 font-display text-3xl font-semibold sm:text-4xl">الفهرس الكامل</h1>
-        <p className="mt-2 text-lg text-muted">
-          الإسبانية والألمانية والفرنسية، من A1 إلى C2، مع الوصول المباشر إلى كل قسم.
-        </p>
-      </header>
-      <div className="mt-8 flex flex-col gap-10">
-        {groups.map((g, i) => (
-          <section key={g.id} aria-labelledby={`toc-${g.id}`}>
-            {groupLang(g) !== (i > 0 ? groupLang(groups[i - 1]!) : undefined) ? (
-              <p className="mb-3 flex items-center gap-2 font-display text-lg font-semibold text-terra">
-                <Flag lang={groupLang(g)} title={langMeta(groupLang(g)).name} />
-                {langMeta(groupLang(g)).nameAr}
-              </p>
-            ) : null}
-            <h2
-              id={`toc-${g.id}`}
-              className="flex items-center gap-3 font-display text-2xl font-semibold"
-            >
-              <span className="h-6 w-1.5 rounded-full bg-terra" aria-hidden />
-              {g.label}
-            </h2>
-            <p className="mt-1 text-sm text-muted">{g.blurb}</p>
-            <ol className="mt-4 flex flex-col gap-3">
-              {g.ids.map((id) => {
-                const p = pageById.get(id);
-                if (!p) return null;
-                const stats = p.kind === "unit" ? unitStats(p.unit) : null;
-                return (
-                  <li
-                    key={id}
-                    className="reveal lift rounded-2xl border border-line bg-sheet px-4 py-3 shadow-sm"
-                  >
-                    <Link to="/u/$id" params={{ id }} className="group flex items-start gap-3">
-                      <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-paper font-latin text-sm font-semibold text-muted">
-                        {p.kind === "unit" ? p.num : "★"}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-lg font-semibold transition-colors group-hover:text-terra">
-                          {p.title}
+    <div className="flex flex-col gap-8">
+      <PageHeader
+        crumbs={[{ label: "الرئيسية", to: "/" }, { label: "الفهرس" }]}
+        eyebrow={
+          <span className="font-latin text-sm font-semibold text-terra">
+            Índice · Inhalt · Sommaire
+          </span>
+        }
+        title="الفهرس الكامل"
+        description="الإسبانية والألمانية والفرنسية، من A1 إلى C2، مع الوصول المباشر إلى كل قسم."
+      />
+
+      <div className="flex flex-col gap-4 rounded-2xl border border-line bg-sheet p-4 shadow-xs sm:flex-row sm:items-center">
+        <Segmented
+          label="اختر اللغة"
+          value={lang}
+          onChange={setLang}
+          options={LANGS.map((l) => ({
+            value: l.id,
+            label: (
+              <>
+                <Flag lang={l.id} />
+                {l.nameAr}
+              </>
+            ),
+          }))}
+        />
+        <div className="flex-1 sm:ms-4">
+          <div className="flex items-baseline justify-between text-sm">
+            <span className="text-muted">تقدّمك في {langMeta(lang).nameAr}</span>
+            <span className="font-latin font-semibold tabular-nums">
+              {solved}/{allIds.length}
+            </span>
+          </div>
+          <ProgressBar value={solved} max={allIds.length} className="mt-2" label="نسبة الإنجاز" />
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-12">
+        {list.map((g) => {
+          const finished = g.ids.filter((id) => done[id]).length;
+          return (
+            <section key={g.id} aria-labelledby={`toc-${g.id}`} className="flex flex-col gap-4">
+              <SectionHeader
+                id={`toc-${g.id}`}
+                title={
+                  <span className="flex items-center gap-2.5">
+                    {g.level ? <LevelBadge level={g.level} /> : null}
+                    {g.label}
+                  </span>
+                }
+                description={g.blurb}
+                action={
+                  <span className="font-latin text-sm text-muted tabular-nums">
+                    {finished}/{g.ids.length}
+                  </span>
+                }
+              />
+              <ol className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                {g.ids.map((id) => {
+                  const p = pageById.get(id);
+                  if (!p) return null;
+                  const stats = p.kind === "unit" ? unitStats(p.unit) : null;
+                  const isDone = Boolean(done[id]);
+                  return (
+                    <li
+                      key={id}
+                      className={cx(
+                        "lift flex flex-col rounded-2xl border bg-sheet p-4 shadow-xs",
+                        isDone ? "border-success/35" : "border-line",
+                      )}
+                    >
+                      <Link to="/u/$id" params={{ id }} className="group flex items-start gap-3">
+                        <span
+                          className={cx(
+                            "grid size-8 shrink-0 place-items-center rounded-lg font-latin text-sm font-semibold tabular-nums",
+                            isDone ? "bg-success-soft text-success" : "bg-sunken text-muted",
+                          )}
+                        >
+                          {isDone ? (
+                            <Check className="size-4" aria-label="منجز" />
+                          ) : p.kind === "unit" ? (
+                            p.num
+                          ) : (
+                            "★"
+                          )}
                         </span>
-                        <span dir="auto" className="block font-latin text-sm text-muted italic">
-                          {p.es}
-                        </span>
-                        {stats ? (
-                          <span className="mt-1 block text-xs text-muted">
-                            {stats.words} كلمة · {stats.examples} مثالًا · {stats.exercises} سؤالًا
+                        <span className="min-w-0 flex-1">
+                          <span className="block font-semibold leading-snug group-hover:text-terra">
+                            {p.title}
                           </span>
-                        ) : null}
-                      </span>
-                      {done[id] ? (
-                        <Check className="anim-check mt-1 size-5 text-terra" aria-label="منجز" />
+                          <span
+                            dir="auto"
+                            className="block truncate font-latin text-sm text-muted italic"
+                          >
+                            {p.es}
+                          </span>
+                          {stats ? (
+                            <span className="mt-1 block text-xs text-subtle">
+                              {stats.words} كلمة · {stats.examples} مثالًا · {stats.exercises}{" "}
+                              سؤالًا
+                            </span>
+                          ) : null}
+                        </span>
+                      </Link>
+                      {p.kind === "unit" ? (
+                        <ul className="mt-3 flex flex-wrap gap-1.5 border-t border-line pt-3">
+                          {unitAnchors(p.unit).map((a) => (
+                            <li key={a.id}>
+                              <Link
+                                to="/u/$id"
+                                params={{ id }}
+                                hash={a.id}
+                                className="inline-block rounded-full border border-line px-2.5 py-0.5 text-xs text-muted hover:border-terra hover:text-terra"
+                              >
+                                {a.label}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
                       ) : null}
-                    </Link>
-                    {p.kind === "unit" ? (
-                      <ul className="mt-2 flex flex-wrap gap-1.5 ps-11">
-                        {unitAnchors(p.unit).map((a) => (
-                          <li key={a.id}>
-                            <Link
-                              to="/u/$id"
-                              params={{ id }}
-                              hash={a.id}
-                              className="inline-block rounded-full border border-line px-2.5 py-0.5 text-xs text-muted hover:border-terra hover:bg-terra-soft hover:text-terra"
-                            >
-                              {a.label}
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : null}
-                  </li>
-                );
-              })}
-            </ol>
-          </section>
-        ))}
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          );
+        })}
       </div>
     </div>
   );

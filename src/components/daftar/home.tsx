@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -5,6 +6,7 @@ import {
   BookOpenText,
   Languages,
   Library,
+  ListTree,
   MessagesSquare,
   PlayCircle,
   Sparkles,
@@ -13,15 +15,25 @@ import {
   groups,
   groupLang,
   LANGS,
+  langMeta,
   pageById,
   pages,
   totals,
   unitStats,
   units,
+  type Group,
 } from "@/lib/curriculum";
-import type { Level } from "@/lib/curriculum/types";
-import { Flag } from "./flags";
+import type { Lang, Level } from "@/lib/curriculum/types";
 import { TENSES, VERBS } from "@/lib/curriculum/conjugation";
+import { buttonClass } from "@/components/ui/button-class";
+import { Card } from "@/components/ui/card";
+import { LevelBadge } from "@/components/ui/badge";
+import { ProgressBar } from "@/components/ui/progress";
+import { Section, SectionHeader } from "@/components/ui/section";
+import { Segmented } from "@/components/ui/segmented";
+import { Skeleton } from "@/components/ui/empty-state";
+import { cx } from "@/components/ui/cx";
+import { Flag } from "./flags";
 import { AppDownload } from "./app-download";
 import { useDaftar } from "./store";
 
@@ -81,331 +93,406 @@ const LEVEL_CANDO: { level: Level; title: string; text: string }[] = [
   },
 ];
 
-const HERO_TITLES = [
-  {
-    id: "es" as const,
-    tag: "ES",
-    lines: ["Un cuaderno para tres idiomas,", "del primer hola a un texto pulido"],
-  },
-  {
-    id: "de" as const,
-    tag: "DE",
-    lines: ["Ein Heft für drei Sprachen,", "vom ersten Hallo bis zum ausgefeilten Text"],
-  },
-  {
-    id: "fr" as const,
-    tag: "FR",
-    lines: ["Un cahier pour trois langues,", "du premier bonjour à un texte maîtrisé"],
-  },
+const TAGLINES: { id: Lang; text: string }[] = [
+  { id: "es", text: "Un cuaderno para tres idiomas, del primer hola a un texto pulido" },
+  { id: "de", text: "Ein Heft für drei Sprachen, vom ersten Hallo bis zum ausgefeilten Text" },
+  { id: "fr", text: "Un cahier pour trois langues, du premier bonjour à un texte maîtrisé" },
 ];
 
 const HOW = [
   {
-    n: "1",
     title: "ابدأ بالمفردات",
     text: "اقرأ الكلمة بصوت عالٍ مع عمود النطق، ثم أخفِ العربية واختبر نفسك.",
   },
   {
-    n: "2",
     title: "افهم القاعدة بالمثال",
     text: "لا تحفظ الجدول وحده. اقرأ الأمثلة وأخطاء الناطقين بالعربية حتى تثبت الصورة.",
   },
   {
-    n: "3",
     title: "تكلّم ثم اكشف الجواب",
     text: "حلّ التمارين شفهيًّا أو على ورقة أولًا، ثم اكشف الأجوبة. الحوار للتكرار بصوت عالٍ.",
   },
   {
-    n: "4",
     title: "راجع بعد أسبوع",
     text: "علّم الدرس كمنجز حين تؤديه بلا ورقة، وارجع إليه لاحقًا. البحث (/) يوصلك إلى أي كلمة.",
   },
 ];
 
+/** How many lessons a level card lists before "show all". */
+const LEVEL_PREVIEW = 5;
+
 export function HomeView() {
-  const done = useDaftar((s) => s.done);
-  const last = useDaftar((s) => s.last);
-  const ready = useDaftar((s) => s.ready);
-  const t = totals();
-  const unitWords = units.reduce((n, u) => n + unitStats(u).words, 0);
-  const lastPage = last ? pageById.get(last) : undefined;
-  const firstUnit = pages.find((p) => p.kind === "unit");
-  const resume = ready && lastPage ? lastPage : undefined;
-
   return (
-    <div className="flex flex-col gap-16">
-      <header className="hero-night stagger relative overflow-hidden rounded-3xl px-6 py-10 text-on-ink sm:px-10 sm:py-16">
-        <div
-          className="hero-glow pointer-events-none absolute -top-24 -left-24 size-72 rounded-full bg-terra/35 blur-3xl"
-          aria-hidden
-        />
-        <div className="relative max-w-3xl">
-          <h1 className="flex flex-col gap-4 sm:gap-5">
-            {HERO_TITLES.map((row) => (
-              <span
-                key={row.id}
-                lang={row.id}
-                dir="ltr"
-                className="flex items-start gap-2.5 sm:gap-3"
-              >
-                <span className="mt-[0.4em] flex shrink-0 items-center gap-1.5" aria-hidden>
-                  <span className="inline-flex overflow-hidden rounded-[2px] ring-1 ring-white/35">
-                    <Flag lang={row.id} />
-                  </span>
-                  <span className="font-latin text-[0.62rem] font-semibold tracking-[0.14em] text-saffron uppercase">
-                    {row.tag}
-                  </span>
-                </span>
-                <span className="font-latin-display text-[1.2rem] leading-[1.28] font-semibold text-pretty sm:text-[1.85rem] sm:leading-[1.22] lg:text-[2.25rem]">
-                  {row.lines[0]}{" "}
-                  <span className="block font-medium text-on-ink/92">{row.lines[1]}</span>
-                </span>
-              </span>
-            ))}
-          </h1>
-          <p className="mt-6 font-display text-xl leading-snug font-semibold sm:text-2xl">
-            دفتر لثلاث لغات، <span className="whitespace-nowrap">من أول سلام إلى نصّ متقن</span>
-          </p>
-          <p className="mt-4 text-lg leading-relaxed text-on-ink/78">
-            مسار واضح من A1 إلى C2 بالإسبانية والألمانية والفرنسية. في كل درس: مفردات مع النطق،
-            وقواعد بأمثلة، وأخطاء شائعة، وحوار، وتمارين مع أجوبتها.
-          </p>
-        </div>
-        <dl className="relative mt-8 grid max-w-lg grid-cols-3 gap-3">
-          {[
-            [t.units, "وحدة"],
-            [unitWords, "كلمة في الوحدات"],
-            [t.exercises, "سؤالًا مع الجواب"],
-          ].map(([n, l]) => (
-            <div key={String(l)} className="chip-stat rounded-2xl px-3 py-3">
-              <dt className="sr-only">{l}</dt>
-              <dd className="font-display text-2xl font-semibold tabular-nums">{n}</dd>
-              <dd className="text-xs text-on-ink/65">{l}</dd>
-            </div>
-          ))}
-        </dl>
-        <div className="relative mt-8 flex flex-wrap gap-3">
-          {resume ? (
-            <Link
-              to="/u/$id"
-              params={{ id: resume.id }}
-              className="press inline-flex min-h-12 items-center gap-2 rounded-2xl bg-terra px-5 font-semibold text-on-terra shadow-[0_8px_20px_-6px_rgb(194_59_34_/_0.7)] hover:brightness-110"
-            >
-              <PlayCircle className="size-5" />
-              تابع: {resume.title}
-            </Link>
-          ) : firstUnit ? (
-            <Link
-              to="/u/$id"
-              params={{ id: firstUnit.id }}
-              className="press inline-flex min-h-12 items-center gap-2 rounded-2xl bg-terra px-5 font-semibold text-on-terra shadow-[0_8px_20px_-6px_rgb(194_59_34_/_0.7)] hover:brightness-110"
-            >
-              <PlayCircle className="size-5" />
-              ابدأ بالإسبانية
-            </Link>
-          ) : null}
-          <Link
-            to="/toc"
-            className="press inline-flex min-h-12 items-center gap-2 rounded-2xl border border-on-ink/25 px-5 font-semibold hover:bg-white/10"
-          >
-            الفهرس الكامل
-          </Link>
-        </div>
-      </header>
-
-      <section aria-labelledby="langs">
-        <div className="max-w-2xl">
-          <h2 id="langs" className="font-display text-2xl font-semibold sm:text-3xl">
-            اختر لغتك
-          </h2>
-          <p className="mt-2 text-muted">
-            ثلاث مسارات مستقلّة من A1 إلى C2. تقدّمك في لغة لا يُمسّ تقدّمك في الأخرى.
-          </p>
-        </div>
-        <div className="mt-6 grid gap-5 md:grid-cols-3">
-          {LANGS.map((lang) => {
-            const langUnits = units.filter((u) => (u.lang ?? "es") === lang.id);
-            const words = langUnits.reduce((n, u) => n + unitStats(u).words, 0);
-            const first = pages.find((p) => p.lang === lang.id);
-            return (
-              <article
-                key={lang.id}
-                className="reveal lift flex flex-col rounded-[1.25rem] border border-line bg-sheet p-6 shadow-sm"
-              >
-                <div className="flex items-center gap-2">
-                  <Flag lang={lang.id} title={lang.name} />
-                  <p className="font-latin text-sm font-semibold tracking-wide text-terra">
-                    {lang.name}
-                  </p>
-                </div>
-                <h3 className="mt-3 font-display text-2xl font-semibold">{lang.nameAr}</h3>
-                <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">
-                  {LANG_INTRO[lang.id]}
-                </p>
-                <p className="mt-4 font-latin text-xs text-muted tabular-nums">
-                  {langUnits.length} وحدة · {words} كلمة في الوحدات
-                </p>
-                {first ? (
-                  <Link
-                    to="/u/$id"
-                    params={{ id: first.id }}
-                    className="press mt-4 inline-flex min-h-11 items-center justify-center rounded-2xl bg-terra px-4 font-semibold text-on-terra hover:brightness-110"
-                  >
-                    ابدأ {lang.nameAr}
-                  </Link>
-                ) : null}
-              </article>
-            );
-          })}
-        </div>
-      </section>
-
-      <section aria-labelledby="cando">
-        <div className="max-w-2xl">
-          <h2 id="cando" className="font-display text-2xl font-semibold sm:text-3xl">
-            ماذا تستطيع في كل مستوى
-          </h2>
-          <p className="mt-2 text-muted">
-            وصف عام لما يُتوقَّع في الإطار الأوروبي المشترك (CEFR). ليس شهادة رسمية، ولا وعدًا
-            بنتيجة امتحان.
-          </p>
-        </div>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {LEVEL_CANDO.map((item) => (
-            <article
-              key={item.level}
-              className="reveal rounded-[1.25rem] border border-line bg-sheet p-5 shadow-sm"
-            >
-              <div className="flex items-center gap-2">
-                <span className="rounded-full bg-terra px-2.5 py-0.5 font-latin text-sm font-bold text-on-terra">
-                  {item.level}
-                </span>
-                <h3 className="font-display text-lg font-semibold">{item.title}</h3>
-              </div>
-              <p className="mt-3 text-sm leading-relaxed text-muted">{item.text}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {LANGS.map((lang) => (
-        <section key={lang.id} aria-labelledby={`levels-${lang.id}`}>
-          <h2
-            id={`levels-${lang.id}`}
-            className="flex items-center gap-2 font-display text-2xl font-semibold sm:text-3xl"
-          >
-            <Flag lang={lang.id} title={lang.name} />
-            دروس {lang.nameAr}
-          </h2>
-          <p className="mt-2 max-w-2xl text-muted">
-            {lang.id === "es"
-              ? "الوحدات الكاملة حسب المستوى، مع خلاصة واختبار في نهاية كل مرحلة."
-              : "درس لكل مستوى، وقبلهما صفحة الطريق ودليل النطق."}
-          </p>
-          <div className="mt-5 grid gap-4 md:grid-cols-3">
-            {groups
-              .filter((g) => g.level && groupLang(g) === lang.id)
-              .map((g) => {
-                const total = g.ids.length;
-                const finished = g.ids.filter((id) => done[id]).length;
-                const pct = Math.round((finished / total) * 100);
-                return (
-                  <article
-                    key={g.id}
-                    className="reveal lift flex flex-col rounded-[1.25rem] border border-line bg-sheet p-5 shadow-sm"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="rounded-full bg-terra px-3 py-1 font-latin text-sm font-bold text-on-terra">
-                        {g.level}
-                      </span>
-                      <span className="font-latin text-sm text-muted tabular-nums">
-                        {finished}/{total}
-                      </span>
-                    </div>
-                    <p className="mt-3 text-sm leading-relaxed text-muted">{g.blurb}</p>
-                    <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-line" aria-hidden>
-                      <div
-                        className="bar-fill h-full rounded-full bg-terra"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-                    <ol className="mt-4 flex flex-col gap-1">
-                      {g.ids.map((id) => {
-                        const p = pageById.get(id);
-                        if (!p) return null;
-                        return (
-                          <li key={id}>
-                            <Link
-                              to="/u/$id"
-                              params={{ id }}
-                              className="flex items-baseline gap-2 rounded-lg px-1.5 py-1 transition-colors hover:bg-terra-soft"
-                            >
-                              <span className="w-5 shrink-0 font-latin text-xs text-muted tabular-nums">
-                                {p.kind === "unit" ? p.num : "★"}
-                              </span>
-                              <span
-                                className={`flex-1 ${done[id] ? "text-muted line-through" : ""}`}
-                              >
-                                {p.title}
-                              </span>
-                            </Link>
-                          </li>
-                        );
-                      })}
-                    </ol>
-                  </article>
-                );
-              })}
-          </div>
-        </section>
-      ))}
-
-      <section aria-labelledby="how">
-        <h2 id="how" className="font-display text-2xl font-semibold sm:text-3xl">
-          كيف تدرس بهذا الدفتر
-        </h2>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          {HOW.map((step) => (
-            <article
-              key={step.n}
-              className="reveal rounded-[1.25rem] border border-line bg-sheet p-5 shadow-sm"
-            >
-              <span className="grid size-9 place-items-center rounded-full bg-terra font-display text-sm font-bold text-on-terra">
-                {step.n}
-              </span>
-              <h3 className="mt-3 font-display text-lg font-semibold">{step.title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted">{step.text}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section aria-labelledby="refs">
-        <h2 id="refs" className="font-display text-2xl font-semibold sm:text-3xl">
-          مراجع سريعة
-        </h2>
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {QUICK.map(({ id, icon: Icon, label, note }) => (
-            <Link
-              key={id}
-              to="/u/$id"
-              params={{ id }}
-              className="reveal lift group flex items-center gap-3 rounded-2xl border border-line bg-sheet px-4 py-3 shadow-sm"
-            >
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-terra-soft text-terra">
-                <Icon className="size-5" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-semibold">{label}</span>
-                <span className="block truncate text-sm text-muted">{note}</span>
-              </span>
-              <ArrowLeft className="size-4 text-muted transition-transform group-hover:-translate-x-1 group-hover:text-terra" />
-            </Link>
-          ))}
-        </div>
-      </section>
-
+    <div className="flex flex-col gap-14">
+      <Hero />
+      <ContinueCard />
+      <LanguagesSection />
+      <LevelsSection />
+      <QuickRefs />
+      <HowSection />
+      <CanDoSection />
       <AppDownload />
     </div>
+  );
+}
+
+/* ---------------- hero ---------------- */
+
+function Hero() {
+  const t = totals();
+  const unitWords = units.reduce((n, u) => n + unitStats(u).words, 0);
+  const firstUnit = pages.find((p) => p.kind === "unit");
+  const stats: [number, string][] = [
+    [t.units, "وحدة"],
+    [unitWords, "كلمة في الوحدات"],
+    [t.exercises, "سؤالًا مع الجواب"],
+  ];
+
+  return (
+    <header className="page-band relative overflow-hidden rounded-3xl border border-line px-5 py-8 shadow-xs sm:px-10 sm:py-12">
+      <div className="flex flex-wrap items-center gap-2">
+        {LANGS.map((l) => (
+          <span
+            key={l.id}
+            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-sheet px-2.5 py-0.5 font-latin text-xs font-semibold text-muted"
+          >
+            <Flag lang={l.id} />
+            {l.name}
+          </span>
+        ))}
+      </div>
+
+      <h1 className="mt-5 max-w-3xl font-display text-[2rem] leading-[1.25] font-semibold sm:text-5xl sm:leading-[1.2]">
+        دفتر لثلاث لغات، <span className="text-terra">من أول سلام إلى نصّ متقن</span>
+      </h1>
+      <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">
+        مسار واضح من A1 إلى C2 بالإسبانية والألمانية والفرنسية. في كل درس: مفردات مع النطق، وقواعد
+        بأمثلة، وأخطاء شائعة، وحوار، وتمارين مع أجوبتها.
+      </p>
+
+      <ul className="mt-5 hidden max-w-2xl flex-col gap-1 sm:flex" aria-label="الشعار بثلاث لغات">
+        {TAGLINES.map((row) => (
+          <li
+            key={row.id}
+            lang={row.id}
+            dir="ltr"
+            className="flex items-center gap-2 text-start font-latin-display text-[0.98rem] text-subtle italic"
+          >
+            <Flag lang={row.id} />
+            {row.text}
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-7 flex flex-wrap gap-3">
+        {firstUnit ? (
+          <Link to="/u/$id" params={{ id: firstUnit.id }} className={buttonClass("primary", "lg")}>
+            <PlayCircle className="size-5" />
+            ابدأ بالإسبانية
+          </Link>
+        ) : null}
+        <Link to="/toc" className={buttonClass("secondary", "lg")}>
+          <ListTree className="size-5" />
+          الفهرس الكامل
+        </Link>
+      </div>
+
+      <dl className="mt-8 grid max-w-xl grid-cols-3 gap-3">
+        {stats.map(([n, l]) => (
+          <div key={l} className="rounded-2xl border border-line bg-sheet px-3 py-3 sm:px-4">
+            <dt className="text-xs text-muted">{l}</dt>
+            <dd className="font-latin text-2xl font-bold tabular-nums sm:text-3xl">
+              {n.toLocaleString("en")}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </header>
+  );
+}
+
+/* ---------------- continue ---------------- */
+
+function ContinueCard() {
+  const ready = useDaftar((s) => s.ready);
+  const last = useDaftar((s) => s.last);
+  const lastPage = last ? pageById.get(last) : undefined;
+
+  if (!ready) {
+    return (
+      <Card className="flex items-center gap-4" aria-busy>
+        <Skeleton className="size-12 rounded-xl" />
+        <div className="flex-1 space-y-2">
+          <Skeleton className="h-3 w-24" />
+          <Skeleton className="h-5 w-56" />
+        </div>
+      </Card>
+    );
+  }
+  if (!lastPage) return null;
+
+  return (
+    <Card
+      as="section"
+      aria-label="تابع من حيث توقفت"
+      className="flex flex-col gap-4 border-terra/30 sm:flex-row sm:items-center"
+    >
+      <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-terra-soft text-terra">
+        <PlayCircle className="size-6" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="flex items-center gap-1.5 text-sm text-muted">
+          <Flag lang={lastPage.lang} />
+          تابع من حيث توقفت · {langMeta(lastPage.lang).nameAr}
+          {lastPage.kind === "unit" ? ` · الوحدة ${lastPage.num}` : ""}
+        </p>
+        <p className="truncate font-display text-xl font-semibold">{lastPage.title}</p>
+      </div>
+      <Link to="/u/$id" params={{ id: lastPage.id }} className={buttonClass("primary", "md")}>
+        تابع الدرس
+        <ArrowLeft className="size-4" />
+      </Link>
+    </Card>
+  );
+}
+
+/* ---------------- languages ---------------- */
+
+function LanguagesSection() {
+  const done = useDaftar((s) => s.done);
+  const ready = useDaftar((s) => s.ready);
+  return (
+    <Section labelledBy="langs">
+      <SectionHeader
+        id="langs"
+        eyebrow="الخطوة الأولى"
+        title="اختر لغتك"
+        description="ثلاثة مسارات مستقلّة من A1 إلى C2. تقدّمك في لغة لا يُمسّ تقدّمك في الأخرى."
+      />
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        {LANGS.map((lang) => {
+          const langUnits = units.filter((u) => (u.lang ?? "es") === lang.id);
+          const words = langUnits.reduce((n, u) => n + unitStats(u).words, 0);
+          const langPages = pages.filter((p) => p.lang === lang.id);
+          const solved = langPages.filter((p) => done[p.id]).length;
+          const next = langPages.find((p) => !done[p.id]) ?? langPages[0];
+          const started = ready && solved > 0;
+          return (
+            <Card key={lang.id} as="article" pad="md" interactive className="flex flex-col">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-2 font-latin text-sm font-semibold text-muted">
+                  <Flag lang={lang.id} title={lang.name} />
+                  {lang.name}
+                </span>
+                <span className="font-latin text-xs text-subtle tabular-nums">
+                  {ready ? solved : "–"}/{langPages.length}
+                </span>
+              </div>
+              <h3 className="mt-3 font-display text-2xl font-semibold">{lang.nameAr}</h3>
+              <p className="mt-1.5 flex-1 text-sm leading-relaxed text-muted">
+                {LANG_INTRO[lang.id]}
+              </p>
+              <p className="mt-4 text-xs text-subtle">
+                <span className="font-latin tabular-nums">{langUnits.length}</span> وحدة ·{" "}
+                <span className="font-latin tabular-nums">{words}</span> كلمة في الوحدات
+              </p>
+              <ProgressBar
+                value={ready ? solved : 0}
+                max={langPages.length}
+                className="mt-2"
+                label={`الإنجاز في ${lang.nameAr}`}
+              />
+              {next ? (
+                <Link
+                  to="/u/$id"
+                  params={{ id: next.id }}
+                  className={buttonClass(started ? "secondary" : "primary", "md", "mt-5 w-full")}
+                >
+                  {started ? `تابع ${lang.nameAr}` : `ابدأ ${lang.nameAr}`}
+                </Link>
+              ) : null}
+            </Card>
+          );
+        })}
+      </div>
+    </Section>
+  );
+}
+
+/* ---------------- levels ---------------- */
+
+function LevelsSection() {
+  const [lang, setLang] = useState<Lang>("es");
+  const levelGroups = groups.filter((g) => g.level && groupLang(g) === lang);
+  return (
+    <Section labelledBy="levels">
+      <SectionHeader
+        id="levels"
+        eyebrow="المسار"
+        title="الدروس حسب المستوى"
+        description={
+          lang === "es"
+            ? "الوحدات الكاملة حسب المستوى، مع خلاصة واختبار في نهاية كل مرحلة."
+            : "درس لكل مستوى، وقبلها صفحة الطريق ودليل النطق."
+        }
+        action={
+          <Segmented
+            label="اختر اللغة"
+            value={lang}
+            onChange={setLang}
+            options={LANGS.map((l) => ({
+              value: l.id,
+              label: (
+                <>
+                  <Flag lang={l.id} />
+                  {l.nameAr}
+                </>
+              ),
+            }))}
+          />
+        }
+      />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {levelGroups.map((g) => (
+          <LevelCard key={g.id} group={g} />
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+function LevelCard({ group }: { group: Group }) {
+  const done = useDaftar((s) => s.done);
+  const [all, setAll] = useState(false);
+  const total = group.ids.length;
+  const finished = group.ids.filter((id) => done[id]).length;
+  const ids = all ? group.ids : group.ids.slice(0, LEVEL_PREVIEW);
+  const hidden = total - LEVEL_PREVIEW;
+
+  return (
+    <Card as="article" className="flex flex-col">
+      <div className="flex items-center justify-between">
+        <LevelBadge level={group.level!} />
+        <span className="font-latin text-sm text-muted tabular-nums">
+          {finished}/{total}
+        </span>
+      </div>
+      <p className="mt-3 text-sm leading-relaxed text-muted">{group.blurb}</p>
+      <ProgressBar value={finished} max={total} className="mt-3" label={`إنجاز ${group.label}`} />
+      <ol className="mt-4 flex flex-1 flex-col gap-0.5">
+        {ids.map((id) => {
+          const p = pageById.get(id);
+          if (!p) return null;
+          return (
+            <li key={id}>
+              <Link
+                to="/u/$id"
+                params={{ id }}
+                className="flex items-baseline gap-2 rounded-lg px-2 py-1.5 text-[0.95rem] hover:bg-sunken"
+              >
+                <span className="w-5 shrink-0 font-latin text-xs text-subtle tabular-nums">
+                  {p.kind === "unit" ? p.num : "★"}
+                </span>
+                <span className={cx("flex-1 leading-snug", done[id] && "text-subtle line-through")}>
+                  {p.title}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
+      {hidden > 0 ? (
+        <button
+          type="button"
+          onClick={() => setAll(!all)}
+          aria-expanded={all}
+          className="mt-2 self-start rounded-lg px-2 py-1 text-sm font-semibold text-terra hover:bg-terra-soft"
+        >
+          {all ? "عرض أقل" : `عرض كل الدروس (${total})`}
+        </button>
+      ) : null}
+    </Card>
+  );
+}
+
+/* ---------------- quick refs ---------------- */
+
+function QuickRefs() {
+  return (
+    <Section labelledBy="refs">
+      <SectionHeader
+        id="refs"
+        eyebrow="أدوات"
+        title="مراجع سريعة"
+        description="صفحات ترجع إليها في أي وقت، خارج تسلسل الدروس."
+      />
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {QUICK.map(({ id, icon: Icon, label, note }) => (
+          <Link
+            key={id}
+            to="/u/$id"
+            params={{ id }}
+            className="lift group flex items-center gap-3 rounded-2xl border border-line bg-sheet p-4 shadow-xs"
+          >
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-terra-soft text-terra">
+              <Icon className="size-5" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold leading-snug">{label}</span>
+              <span className="block truncate text-sm text-muted">{note}</span>
+            </span>
+          </Link>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+/* ---------------- how to study ---------------- */
+
+function HowSection() {
+  return (
+    <Section labelledBy="how">
+      <SectionHeader id="how" eyebrow="الطريقة" title="كيف تدرس بهذا الدفتر" />
+      <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {HOW.map((step, i) => (
+          <li key={step.title} className="rounded-2xl border border-line bg-sheet p-5 shadow-xs">
+            <span className="grid size-8 place-items-center rounded-lg bg-terra font-latin text-sm font-bold text-on-terra">
+              {i + 1}
+            </span>
+            <h3 className="mt-3 font-display text-lg font-semibold">{step.title}</h3>
+            <p className="mt-1 text-sm leading-relaxed text-muted">{step.text}</p>
+          </li>
+        ))}
+      </ol>
+    </Section>
+  );
+}
+
+/* ---------------- CEFR ---------------- */
+
+function CanDoSection() {
+  return (
+    <Section labelledBy="cando">
+      <SectionHeader
+        id="cando"
+        eyebrow="الإطار الأوروبي (CEFR)"
+        title="ماذا تستطيع في كل مستوى"
+        description="وصف عام لما يُتوقَّع في كل مستوى. ليس شهادة رسمية، ولا وعدًا بنتيجة امتحان."
+      />
+      <Card pad="none" className="overflow-hidden">
+        <ul className="grid grid-cols-1 gap-px bg-line sm:grid-cols-2 lg:grid-cols-3">
+          {LEVEL_CANDO.map((item) => (
+            <li key={item.level} className="bg-sheet p-5">
+              <div className="flex items-center gap-2">
+                <LevelBadge level={item.level} />
+                <h3 className="font-display text-base font-semibold">{item.title}</h3>
+              </div>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{item.text}</p>
+            </li>
+          ))}
+        </ul>
+      </Card>
+    </Section>
   );
 }

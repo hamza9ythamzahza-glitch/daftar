@@ -2,6 +2,10 @@ import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { pageById } from "@/lib/curriculum";
 import { AppShell } from "@/components/daftar/shell";
 import { PageView } from "@/components/daftar/page-view";
+import { SearchX } from "lucide-react";
+import { buttonClass } from "@/components/ui/button-class";
+import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 
 export const Route = createFileRoute("/u/$id")({
   loader: ({ params }) => {
@@ -23,11 +27,17 @@ function UnitPage() {
 
 function Missing() {
   return (
-    <div className="rounded-2xl border border-line bg-sheet px-5 py-8 text-center">
-      <p className="text-lg">هذا الدرس غير موجود.</p>
-      <Link to="/toc" className="mt-3 inline-block font-semibold text-terra underline">
-        افتح الفهرس
-      </Link>
-    </div>
+    <Card>
+      <EmptyState
+        icon={<SearchX className="size-7" />}
+        title="هذا الدرس غير موجود"
+        description="ربما تغيّر الرابط. ابحث عن الدرس في الفهرس."
+        action={
+          <Link to="/toc" className={buttonClass("primary", "md")}>
+            افتح الفهرس
+          </Link>
+        }
+      />
+    </Card>
   );
 }

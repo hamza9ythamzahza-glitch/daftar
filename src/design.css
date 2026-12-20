@@ -42,21 +42,8 @@ html {
   scroll-padding-top: 5rem;
   -webkit-tap-highlight-color: transparent;
 }
-body {
-  background-image:
-    radial-gradient(
-      60rem 28rem at 85% -8rem,
-      color-mix(in srgb, var(--color-terra) 7%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      40rem 24rem at -5% 30%,
-      color-mix(in srgb, var(--color-saffron) 4%, transparent),
-      transparent 70%
-    );
-  background-repeat: no-repeat;
-}
 html.dark {
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.3);
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35), 0 2px 8px -2px rgb(0 0 0 / 0.35);
   --shadow-md: 0 2px 4px rgb(0 0 0 / 0.35), 0 14px 28px -8px rgb(0 0 0 / 0.55);
 }
@@ -78,41 +65,38 @@ html.dark {
 }
 @media (hover: hover) {
   .lift:hover {
-    transform: translateY(-2px);
-    border-color: var(--color-terra);
+    border-color: var(--color-line-strong);
     box-shadow: var(--shadow-md);
   }
 }
 
-/* Hero banner on the home page: warm gradient + a faint geometric star pattern. */
-.hero-night {
-  background-color: var(--color-night);
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M32 6l7.4 18.6L58 32l-18.6 7.4L32 58l-7.4-18.6L6 32l18.6-7.4z' fill='none' stroke='%23ffffff' stroke-opacity='.05' stroke-width='1'/%3E%3C/svg%3E"),
-    linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--color-terra) 22%, var(--color-night)) 0%,
-      var(--color-night) 55%
-    );
-  box-shadow: var(--shadow-md);
-}
-.hero-glow {
-  will-change: transform;
-}
-
-.chip-stat {
-  background: rgb(255 255 255 / 0.07);
-  border: 1px solid rgb(255 255 255 / 0.08);
-}
-
-/* Section / card title accents */
-.section-badge {
-  background: linear-gradient(
-    145deg,
-    color-mix(in srgb, var(--color-terra) 82%, white),
-    var(--color-terra)
+/* Page header: a quiet tinted band behind the title of every page. */
+.page-band {
+  background-image: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--color-terra) 6%, var(--color-sheet)) 0%,
+    var(--color-sheet) 60%
   );
-  box-shadow: 0 4px 10px -2px color-mix(in srgb, var(--color-terra) 55%, transparent);
+}
+
+/* Long-form reading text (privacy, guides). */
+.prose-daftar > * + * {
+  margin-top: 0.75rem;
+}
+.prose-daftar ul {
+  list-style: disc;
+  padding-inline-start: 1.5rem;
+}
+.prose-daftar li + li {
+  margin-top: 0.35rem;
+}
+
+/* Hide scrollbars on horizontal chip rows while keeping them scrollable. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Progress fill */

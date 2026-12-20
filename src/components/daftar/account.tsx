@@ -8,16 +8,33 @@ import { getSupabase } from "@/lib/cloud/supabase";
 import { startCloud, syncNow, useCloud, type SyncStatus } from "@/lib/cloud/sync";
 import { friendlyAuthMessage } from "@/lib/cloud/auth-errors";
 import { logError } from "@/lib/cloud/log";
+import { buttonClass } from "@/components/ui/button-class";
+import { Card as Surface, CardHeader } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page-header";
+import { Segmented } from "@/components/ui/segmented";
 import { useDaftar } from "./store";
 
 type Mode = "signin" | "signup" | "forgot";
 
 const input =
-  "w-full rounded-xl border border-line bg-sheet px-3 py-2.5 font-latin text-base outline-none focus:border-terra";
-const primary =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-terra px-4 font-semibold text-on-terra disabled:opacity-60";
-const secondary =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-sheet px-4 font-semibold hover:border-terra disabled:opacity-60";
+  "w-full rounded-xl border border-line-strong bg-sheet px-3 py-2.5 font-latin text-base outline-none transition-colors placeholder:text-subtle focus:border-terra focus:ring-3 focus:ring-terra/15";
+const primary = buttonClass("primary", "md");
+const secondary = buttonClass("secondary", "md");
+
+function Notice({ ok, children }: { ok: boolean; children: ReactNode }) {
+  return (
+    <p
+      role="status"
+      className={`rounded-xl border px-3 py-2 text-sm ${
+        ok
+          ? "border-success/30 bg-success-soft text-success"
+          : "border-danger/30 bg-danger-soft text-danger"
+      }`}
+    >
+      {children}
+    </p>
+  );
+}
 
 const STATUS: Record<SyncStatus, string> = {
   off: "المزامنة غير مفعّلة",
@@ -33,11 +50,11 @@ function redirectUrl() {
   return emailRedirectUrl(window.location.origin);
 }
 
-function Card({ children }: { children: ReactNode }) {
+function Card({ children, danger }: { children: ReactNode; danger?: boolean }) {
   return (
-    <section className="rounded-2xl border border-line bg-sheet p-5 shadow-sm sm:p-6">
+    <Surface as="section" pad="lg" className={danger ? "border-danger/30" : undefined}>
       {children}
-    </section>
+    </Surface>
   );
 }
 
@@ -47,19 +64,19 @@ export function AccountView() {
   useEffect(() => startCloud(), []);
 
   return (
-    <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="font-display text-3xl font-bold">حسابي</h1>
-        <p className="mt-2 leading-relaxed text-muted">
-          الحساب اختياري. بدونه يبقى دفترك يعمل كاملًا ويُحفظ تقدّمك على هذا الجهاز. مع الحساب
-          يُزامَن تقدّمك بين الموقع وتطبيق الهاتف وتطبيق الحاسوب.
-        </p>
-      </header>
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
+      <PageHeader
+        crumbs={[{ label: "الرئيسية", to: "/" }, { label: "حسابي" }]}
+        title="حسابي"
+        description="الحساب اختياري. بدونه يبقى دفترك يعمل كاملًا ويُحفظ تقدّمك على هذا الجهاز. مع الحساب يُزامَن تقدّمك بين الموقع وتطبيق الهاتف وتطبيق الحاسوب."
+      />
       {!CLOUD_ENABLED ? (
         <Card>
-          <p className="flex items-center gap-2 text-muted">
-            <CloudOff className="size-5" /> الحسابات غير متاحة في هذه النسخة.
-          </p>
+          <CardHeader
+            icon={<CloudOff className="size-5" />}
+            title="الحسابات غير متاحة"
+            description="هذه النسخة تعمل بدون حساب. تقدّمك محفوظ على هذا الجهاز."
+          />
         </Card>
       ) : recovery && session ? (
         <NewPassword />
@@ -71,13 +88,15 @@ export function AccountView() {
           <LocalProgressOffer />
         </>
       )}
-      <p className="text-sm text-muted">
-        <ShieldCheck className="me-1 inline size-4" />
-        اقرأ{" "}
-        <Link to="/privacy" className="font-semibold text-terra underline">
-          سياسة الخصوصية
-        </Link>{" "}
-        لتعرف ما نحفظه وكيف تحذفه.
+      <p className="flex items-start gap-1.5 text-sm text-muted">
+        <ShieldCheck className="mt-0.5 size-4 shrink-0 text-success" />
+        <span>
+          اقرأ{" "}
+          <Link to="/privacy" className="font-semibold text-terra underline">
+            سياسة الخصوصية
+          </Link>{" "}
+          لتعرف ما نحفظه وكيف تحذفه.
+        </span>
       </p>
     </div>
   );
@@ -127,32 +146,30 @@ function SignedOut() {
     }
   }
 
-  const tabs: [Mode, string][] = [
-    ["signin", "تسجيل الدخول"],
-    ["signup", "حساب جديد"],
-  ];
-
   return (
     <Card>
-      <div className="mb-5 flex gap-2" role="tablist">
-        {tabs.map(([m, label]) => (
-          <button
-            key={m}
-            type="button"
-            role="tab"
-            aria-selected={mode === m}
-            onClick={() => {
-              setMode(m);
-              setMsg(null);
-            }}
-            className={`flex-1 rounded-xl px-3 py-2 font-semibold ${
-              mode === m ? "bg-terra text-on-terra" : "border border-line"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      {mode === "forgot" ? (
+        <CardHeader
+          className="mb-5"
+          title="نسيت كلمة المرور؟"
+          description="اكتب بريدك وسنرسل لك رابطًا لتغيير كلمة المرور."
+        />
+      ) : (
+        <Segmented<Mode>
+          label="نوع الدخول"
+          stretch
+          className="mb-5"
+          value={mode}
+          onChange={(m) => {
+            setMode(m);
+            setMsg(null);
+          }}
+          options={[
+            { value: "signin", label: "تسجيل الدخول" },
+            { value: "signup", label: "حساب جديد" },
+          ]}
+        />
+      )}
       <form onSubmit={submit} className="flex flex-col gap-4" data-testid="auth-form">
         <label className="flex flex-col gap-1.5">
           <span className="text-sm font-semibold">البريد الإلكتروني</span>
@@ -185,11 +202,8 @@ function SignedOut() {
             />
           </label>
         ) : null}
-        {msg ? (
-          <p role="status" className={msg.ok ? "text-green-700 dark:text-green-400" : "text-terra"}>
-            {msg.text}
-          </p>
-        ) : null}
+        {mode === "signup" ? <p className="-mt-2 text-xs text-subtle">8 أحرف على الأقل.</p> : null}
+        {msg ? <Notice ok={msg.ok}>{msg.text}</Notice> : null}
         <button type="submit" className={primary} disabled={busy}>
           {busy
             ? "لحظة…"
@@ -201,7 +215,7 @@ function SignedOut() {
         </button>
         <button
           type="button"
-          className="text-sm text-muted underline"
+          className="self-center rounded-lg px-2 py-1 text-sm text-muted hover:text-terra"
           onClick={() => {
             setMode(mode === "forgot" ? "signin" : "forgot");
             setMsg(null);
@@ -228,12 +242,13 @@ function LocalProgressOffer() {
   if (!present || cleared) return null;
   return (
     <Card>
-      <p className="leading-relaxed text-muted">
-        هذا الجهاز فيه تقدّم محفوظ. عند الدخول بنفس الحساب يُزامَن معه، ولن يُدمَج مع حساب آخر.
-      </p>
+      <CardHeader
+        title="تقدّم محفوظ على هذا الجهاز"
+        description="عند الدخول بنفس الحساب يُزامَن معه، ولن يُدمَج مع حساب آخر."
+      />
       <button
         type="button"
-        className={`${secondary} mt-3`}
+        className={`${secondary} mt-4`}
         onClick={() => {
           clearLocalProgress();
           setCleared(true);
@@ -293,13 +308,21 @@ function SignedIn({ email }: { email: string }) {
             </p>
           </div>
         </div>
-        <p className="mt-4 text-sm" data-testid="sync-status">
-          {STATUS[status]}
-          {status === "ok" && lastSync
-            ? ` · ${new Date(lastSync).toLocaleTimeString("ar-MA", { hour: "2-digit", minute: "2-digit" })}`
-            : ""}
-          {" · "}الدروس المنجزة: <span className="font-latin">{doneCount}</span>
-        </p>
+        <dl className="mt-5 grid grid-cols-2 gap-3">
+          <div className="rounded-xl bg-sunken px-3 py-2.5">
+            <dt className="text-xs text-muted">المزامنة</dt>
+            <dd className="text-sm font-semibold" data-testid="sync-status">
+              {STATUS[status]}
+              {status === "ok" && lastSync
+                ? ` · ${new Date(lastSync).toLocaleTimeString("ar-MA", { hour: "2-digit", minute: "2-digit" })}`
+                : ""}
+            </dd>
+          </div>
+          <div className="rounded-xl bg-sunken px-3 py-2.5">
+            <dt className="text-xs text-muted">الدروس المنجزة</dt>
+            <dd className="font-latin text-xl font-bold tabular-nums">{doneCount}</dd>
+          </div>
+        </dl>
         {accountSwitch ? (
           <p role="status" className="mt-3 text-sm text-muted">
             تم تحميل تقدّم هذا الحساب. تقدّم حساب سابق على هذا الجهاز لم يُدمَج معه.
@@ -332,15 +355,15 @@ function SignedIn({ email }: { email: string }) {
           عند الخروج يبقى تقدّمك محفوظًا على هذا الجهاز، إلا إذا اخترت مسحه. لن يُدمَج مع حساب آخر.
         </p>
       </Card>
-      <Card>
-        <h2 className="flex items-center gap-2 font-display text-xl font-bold text-terra">
+      <Card danger>
+        <h2 className="flex items-center gap-2 font-display text-xl font-semibold text-danger">
           <Trash2 className="size-5" /> حذف الحساب
         </h2>
         <p className="mt-2 leading-relaxed text-muted">
           يحذف حسابك وبريدك وتقدّمك المحفوظ على الخادم نهائيًا. التقدّم المحفوظ على هذا الجهاز يبقى.
           اكتب كلمة <b>حذف</b> للتأكيد.
         </p>
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-4 flex flex-wrap gap-2">
           <input
             className={`${input} max-w-40 font-sans`}
             value={confirm}
@@ -350,14 +373,18 @@ function SignedIn({ email }: { email: string }) {
           />
           <button
             type="button"
-            className={`${primary} bg-red-700`}
+            className={buttonClass("danger", "md")}
             disabled={confirm !== "حذف" || busy}
             onClick={() => void deleteAccount()}
           >
             {busy ? "لحظة…" : "احذف حسابي"}
           </button>
         </div>
-        {err ? <p className="mt-2 text-terra">{err}</p> : null}
+        {err ? (
+          <div className="mt-3">
+            <Notice ok={false}>{err}</Notice>
+          </div>
+        ) : null}
       </Card>
     </>
   );
@@ -387,7 +414,7 @@ function NewPassword() {
   return (
     <Card>
       <form onSubmit={submit} className="flex flex-col gap-4">
-        <h2 className="font-display text-xl font-bold">كلمة مرور جديدة</h2>
+        <CardHeader title="كلمة مرور جديدة" description="8 أحرف على الأقل." />
         <input
           className={input}
           type="password"
@@ -399,7 +426,7 @@ function NewPassword() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
-        {msg ? <p className={msg.ok ? "text-green-700" : "text-terra"}>{msg.text}</p> : null}
+        {msg ? <Notice ok={msg.ok}>{msg.text}</Notice> : null}
         <button type="submit" className={primary}>
           حفظ
         </button>
